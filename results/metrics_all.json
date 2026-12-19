@@ -1,0 +1,277 @@
+{
+  "regression": [
+    {
+      "model": "Linear Regression",
+      "RMSE": 21.9,
+      "MAE": 17.61,
+      "R2": 0.722,
+      "within20_pct": 65.0,
+      "train_s": 0.9
+    },
+    {
+      "model": "Ridge",
+      "RMSE": 21.9,
+      "MAE": 17.61,
+      "R2": 0.722,
+      "within20_pct": 65.0,
+      "train_s": 0.1
+    },
+    {
+      "model": "Lasso",
+      "RMSE": 21.94,
+      "MAE": 17.65,
+      "R2": 0.721,
+      "within20_pct": 65.0,
+      "train_s": 62.1
+    },
+    {
+      "model": "ElasticNet",
+      "RMSE": 21.9,
+      "MAE": 17.62,
+      "R2": 0.722,
+      "within20_pct": 65.0,
+      "train_s": 27.1
+    },
+    {
+      "model": "KNN Regressor",
+      "RMSE": 18.79,
+      "MAE": 13.62,
+      "R2": 0.796,
+      "within20_pct": 75.0,
+      "train_s": 0.2
+    },
+    {
+      "model": "Decision Tree",
+      "RMSE": 21.01,
+      "MAE": 15.65,
+      "R2": 0.744,
+      "within20_pct": 71.0,
+      "train_s": 0.5
+    },
+    {
+      "model": "SVR (RBF)",
+      "RMSE": 19.49,
+      "MAE": 14.19,
+      "R2": 0.78,
+      "within20_pct": 75.0,
+      "train_s": 46.6
+    },
+    {
+      "model": "Random Forest",
+      "RMSE": 18.26,
+      "MAE": 13.23,
+      "R2": 0.807,
+      "within20_pct": 75.0,
+      "train_s": 51.5
+    },
+    {
+      "model": "Extra Trees",
+      "RMSE": 17.98,
+      "MAE": 13.14,
+      "R2": 0.813,
+      "within20_pct": 74.0,
+      "train_s": 12.5
+    },
+    {
+      "model": "Gradient Boosting (Hist)",
+      "RMSE": 18.72,
+      "MAE": 13.42,
+      "R2": 0.797,
+      "within20_pct": 75.0,
+      "train_s": 3.3
+    },
+    {
+      "model": "AdaBoost",
+      "RMSE": 22.72,
+      "MAE": 18.5,
+      "R2": 0.701,
+      "within20_pct": 63.0,
+      "train_s": 5.6
+    },
+    {
+      "model": "Bagging",
+      "RMSE": 17.98,
+      "MAE": 12.84,
+      "R2": 0.813,
+      "within20_pct": 76.0,
+      "train_s": 21.6
+    },
+    {
+      "model": "MLP (Neural Net)",
+      "RMSE": 17.98,
+      "MAE": 13.19,
+      "R2": 0.813,
+      "within20_pct": 74.0,
+      "train_s": 7.9
+    },
+    {
+      "model": "Stacking Ensemble",
+      "RMSE": 18.49,
+      "MAE": 13.24,
+      "R2": 0.802,
+      "within20_pct": 73.0,
+      "train_s": 6.1
+    }
+  ],
+  "classification_binary": [
+    {
+      "model": "Logistic Regression",
+      "Accuracy": 0.92,
+      "Precision": 0.815,
+      "Recall": 0.88,
+      "F1": 0.846,
+      "ROC_AUC": 0.978,
+      "train_s": 0.1
+    },
+    {
+      "model": "KNN Classifier",
+      "Accuracy": 0.9,
+      "Precision": 0.895,
+      "Recall": 0.68,
+      "F1": 0.773,
+      "ROC_AUC": 0.979,
+      "train_s": 0.1
+    },
+    {
+      "model": "SVM (RBF)",
+      "Accuracy": 0.93,
+      "Precision": 0.821,
+      "Recall": 0.92,
+      "F1": 0.868,
+      "ROC_AUC": 0.979,
+      "train_s": 16.7
+    },
+    {
+      "model": "Naive Bayes",
+      "Accuracy": 0.94,
+      "Precision": 0.852,
+      "Recall": 0.92,
+      "F1": 0.885,
+      "ROC_AUC": 0.988,
+      "train_s": 0.0
+    },
+    {
+      "model": "Decision Tree",
+      "Accuracy": 0.9,
+      "Precision": 0.778,
+      "Recall": 0.84,
+      "F1": 0.808,
+      "ROC_AUC": 0.929,
+      "train_s": 0.3
+    },
+    {
+      "model": "Random Forest",
+      "Accuracy": 0.92,
+      "Precision": 0.905,
+      "Recall": 0.76,
+      "F1": 0.826,
+      "ROC_AUC": 0.984,
+      "train_s": 9.2
+    },
+    {
+      "model": "Extra Trees",
+      "Accuracy": 0.92,
+      "Precision": 0.947,
+      "Recall": 0.72,
+      "F1": 0.818,
+      "ROC_AUC": 0.985,
+      "train_s": 3.2
+    },
+    {
+      "model": "Gradient Boosting (Hist)",
+      "Accuracy": 0.89,
+      "Precision": 0.889,
+      "Recall": 0.64,
+      "F1": 0.744,
+      "ROC_AUC": 0.98,
+      "train_s": 1.0
+    },
+    {
+      "model": "AdaBoost",
+      "Accuracy": 0.9,
+      "Precision": 0.895,
+      "Recall": 0.68,
+      "F1": 0.773,
+      "ROC_AUC": 0.974,
+      "train_s": 18.5
+    },
+    {
+      "model": "Bagging",
+      "Accuracy": 0.92,
+      "Precision": 0.947,
+      "Recall": 0.72,
+      "F1": 0.818,
+      "ROC_AUC": 0.977,
+      "train_s": 15.3
+    },
+    {
+      "model": "MLP (Neural Net)",
+      "Accuracy": 0.91,
+      "Precision": 0.9,
+      "Recall": 0.72,
+      "F1": 0.8,
+      "ROC_AUC": 0.983,
+      "train_s": 4.0
+    },
+    {
+      "model": "Stacking Ensemble",
+      "Accuracy": 0.9,
+      "Precision": 0.895,
+      "Recall": 0.68,
+      "F1": 0.773,
+      "ROC_AUC": 0.977,
+      "train_s": 6.2
+    }
+  ],
+  "classification_multiclass": [
+    {
+      "model": "Logistic Regression",
+      "Accuracy": 0.86,
+      "F1_macro": 0.818
+    },
+    {
+      "model": "SVM (RBF)",
+      "Accuracy": 0.86,
+      "F1_macro": 0.823
+    },
+    {
+      "model": "Random Forest",
+      "Accuracy": 0.87,
+      "F1_macro": 0.824
+    },
+    {
+      "model": "Gradient Boosting (Hist)",
+      "Accuracy": 0.86,
+      "F1_macro": 0.799
+    },
+    {
+      "model": "MLP (Neural Net)",
+      "Accuracy": 0.89,
+      "F1_macro": 0.833
+    }
+  ],
+  "best_regressor": "Bagging",
+  "best_classifier_f1": "Naive Bayes",
+  "pca_variance": [
+    0.6425056071032746,
+    0.14970974724765956
+  ],
+  "kmeans_silhouette": 0.26599096370343317,
+  "test_fail30_count": 25,
+  "sensors": [
+    "s2",
+    "s3",
+    "s4",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+  ]
+}
