@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predict Failure — Turbofan RUL · All Models</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111b30;--line:#22345c;--text:#e8eefc;--muted:#93a5c9;
+        --accent:#ffb454;--blue:#4cc3ff;--good:#3ddc97;--warn:#ffb454;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:12px}
+  h1{font-size:22px;margin:0} h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 8px}
+  .card h2 small{color:var(--muted);font-weight:400;font-size:12px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .presets button{background:#0d1730;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12px}
+  .presets button.active{background:var(--blue);color:#06233a;border-color:var(--blue);font-weight:700}
+  .sensor{display:grid;grid-template-columns:36px 1fr 62px;align-items:center;gap:8px;margin:5px 0}
+  .sensor label{font-size:12px;color:var(--muted);font-weight:700}
+  .sensor output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent);height:14px}
+  .predict{width:100%;margin-top:10px;background:var(--accent);color:#241300;border:none;border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+  .head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .big{font-size:44px;font-weight:800;line-height:1}
+  .big small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+  .verdict{padding:4px 12px;border-radius:999px;font-weight:700;font-size:12px}
+  .v-Critical{background:#3d1620;color:var(--bad)} .v-Warning{background:#3d2c10;color:var(--warn)} .v-Healthy{background:#0f2f22;color:var(--good)}
+  .hstats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  .hstats b{display:block;font-size:16px}
+  .hstats span{color:var(--muted);font-size:11px}
+  .gauge{height:9px;background:#0d1730;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 2px}
+  .gauge>div{height:100%;width:0;transition:width .4s;background:linear-gradient(90deg,var(--bad),var(--warn) 45%,var(--good) 75%)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{color:var(--muted);text-align:right;font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child{text-align:left}
+  td{padding:5px 6px;border-bottom:1px solid #1a2a4d;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td:first-child{text-align:left}
+  tr.best td{background:#14264a;font-weight:700}
+  tr.best td:first-child{color:var(--accent)}
+  .pred{color:var(--blue);font-weight:700}
+  .tag{font-size:10px;padding:1px 6px;border-radius:999px;font-weight:700}
+  .t-best{background:var(--accent);color:#241300} .t-fail{background:#3d1620;color:var(--bad)} .t-ok{background:#0f2f22;color:var(--good)}
+  .t-Critical{background:#3d1620;color:var(--bad)} .t-Warning{background:#3d2c10;color:var(--warn)} .t-Healthy{background:#0f2f22;color:var(--good)}
+  .bar{display:inline-block;width:56px;height:6px;background:#0d1730;border-radius:99px;vertical-align:middle;margin-left:6px;overflow:hidden}
+  .bar>div{height:100%;background:var(--blue)}
+  .imp{display:grid;grid-template-columns:34px 1fr 40px;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin:3px 0}
+  .imp .bar{width:100%;margin:0}
+  .scroll{overflow-x:auto}
+  .err{color:var(--bad);font-size:12px;margin-top:8px;display:none}
+  footer{color:var(--muted);font-size:11px;text-align:center;padding:6px 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Predict Failure <span>before the engine dies</span></h1>
+    <div class="sub">NASA C-MAPSS FD001 · 31 trained models checked live · best of each family highlighted</div>
+  </header>
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>Engine sensors <small>14 useful · presets = real test engines</small></h2>
+        <div class="presets" id="presets"></div>
+        <div id="sliders"></div>
+        <button class="predict" id="predictBtn">Check all 31 models</button>
+        <div class="err" id="err"></div>
+      </section>
+      <section class="card">
+        <h2>Sensor importance <small>Random Forest</small></h2>
+        <div id="importance"></div>
+      </section>
+    </div>
+    <div>
+      <section class="card">
+        <div class="head">
+          <div class="big"><span id="rulNum">—</span><small>cycles left · <span id="rulModel">best regressor</span></small></div>
+          <span class="verdict" id="verdict" style="display:none"></span>
+          <div class="hstats">
+            <div><b id="failOut">—</b><span>fail ≤30 cycles</span></div>
+            <div><b id="healthOut">—</b><span>health state</span></div>
+            <div><b id="spreadOut">—</b><span>14 regressors min–max</span></div>
+          </div>
+        </div>
+        <div class="gauge"><div id="gaugeFill"></div></div>
+        <div class="sub" id="action">Pick a preset or move a slider.</div>
+      </section>
+      <section class="card">
+        <h2>Regression — cycles left <small>14 models · sorted by test RMSE</small></h2>
+        <div class="scroll"><table><thead><tr><th>Model</th><th>Predicted RUL</th><th>RMSE</th><th>MAE</th><th>R²</th><th>±20%</th></tr></thead><tbody id="regBody"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Fail within 30 cycles? <small>12 classifiers · sorted by test F1</small></h2>
+        <div class="scroll"><table><thead><tr><th>Model</th><th>Probability</th><th>Call</th><th>F1</th><th>AUC</th><th>Recall</th><th>Precision</th><th>Acc</th></tr></thead><tbody id="clfBody"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Health state <small>5 classifiers · Critical ≤20 · Warning 21–50 · Healthy &gt;50</small></h2>
+        <div class="scroll"><table><thead><tr><th>Model</th><th>State</th><th>P(Critical)</th><th>P(Warning)</th><th>P(Healthy)</th><th>Acc</th><th>macro-F1</th></tr></thead><tbody id="mcBody"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+  <footer>ML Project 05 · Hafiz Muhammad Hamza Khalid &amp; Muhammad Shahziab · BSCS, Lahore Garrison University · Data: NASA Ames PCoE C-MAPSS FD001 · Metrics verified on 100 unseen test engines</footer>
+</div>
+<script>
+const API = 'https://hxsageterrius-predict-failure-turbofan-rul.hf.space';
+let META=null, values={};
+const $=id=>document.getElementById(id);
+const pct=p=>Math.round(p*100)+'%';
+async function load(){
+  META=await (await fetch(API + '/api/meta')).json();
+  $('presets').innerHTML=META.presets.map((p,i)=>`<button data-i="${i}">${p.label} · #${p.engine} · true ${p.true_rul}</button>`).join('');
+  document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>applyPreset(+b.dataset.i,b));
+  $('sliders').innerHTML=META.sensors.map(s=>{
+    const st=META.stats[s];
+    return `<div class="sensor"><label>${s}</label><input type="range" id="sl-${s}" min="${st.min}" max="${st.max}" step="${((st.max-st.min)/200).toFixed(5)}" value="${st.mean}"><output id="out-${s}">${st.mean}</output></div>`;
+  }).join('');
+  META.sensors.forEach(s=>{ values[s]=META.stats[s].mean;
+    $('sl-'+s).oninput=e=>{values[s]=+e.target.value;$('out-'+s).textContent=(+e.target.value).toFixed(3);clearActive();}; });
+  $('importance').innerHTML=META.sensors.map(s=>[s,META.stats[s].importance]).sort((a,b)=>b[1]-a[1])
+    .map(([s,v])=>`<div class="imp"><span>${s}</span><span class="bar"><div style="width:${Math.min(100,v*160)}%"></div></span><span>${(v*100).toFixed(1)}%</span></div>`).join('');
+  applyPreset(0,document.querySelector('#presets button'));
+}
+function clearActive(){document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active'));}
+function applyPreset(i,btn){
+  const p=META.presets[i];
+  META.sensors.forEach(s=>{values[s]=p.sensors[s];$('sl-'+s).value=p.sensors[s];$('out-'+s).textContent=p.sensors[s].toFixed(3);});
+  clearActive(); if(btn)btn.classList.add('active');
+  predict();
+}
+async function predict(){
+  $('err').style.display='none';
+  try{
+    const r=await fetch(API + '/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sensors:values})});
+    if(!r.ok)throw new Error('API '+r.status);
+    const d=await r.json(), h=d.headline;
+    $('rulNum').textContent=h.rul_cycles;
+    $('rulModel').textContent=h.rul_model;
+    $('gaugeFill').style.width=Math.min(100,h.rul_cycles/125*100)+'%';
+    const v=$('verdict'); v.style.display='inline-block'; v.textContent=h.verdict; v.className='verdict v-'+h.verdict;
+    $('action').textContent=h.recommended_action;
+    $('failOut').textContent=pct(h.fail_within_30_probability);
+    $('healthOut').textContent=h.health_state;
+    $('spreadOut').textContent=h.regressor_spread.min+' – '+h.regressor_spread.max;
+    $('regBody').innerHTML=d.regressors.map((m,i)=>`<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${m.prediction}</td><td>${m.rmse}</td><td>${m.mae}</td><td>${m.r2}</td><td>${m.within20_pct}%</td></tr>`).join('');
+    $('clfBody').innerHTML=d.classifiers.map((m,i)=>`<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${pct(m.probability)}<span class="bar"><div style="width:${m.probability*100}%"></div></span></td><td><span class="tag ${m.label.startsWith('FAIL')?'t-fail':'t-ok'}">${m.label}</span></td><td>${m.f1}</td><td>${m.roc_auc}</td><td>${m.recall}</td><td>${m.precision}</td><td>${m.accuracy}</td></tr>`).join('');
+    $('mcBody').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{};
+      return `<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td><span class="tag t-${m.state}">${m.state}</span></td><td>${p.Critical!==undefined?pct(p.Critical):'—'}</td><td>${p.Warning!==undefined?pct(p.Warning):'—'}</td><td>${p.Healthy!==undefined?pct(p.Healthy):'—'}</td><td>${m.accuracy}</td><td>${m.f1_macro}</td></tr>`;}).join('');
+  }catch(e){ $('err').textContent='API unreachable — is the backend running? ('+e.message+')'; $('err').style.display='block'; }
+}
+$('predictBtn').onclick=predict;
+load();
+</script>
+</body>
+</html>
