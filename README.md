@@ -101,7 +101,6 @@ jupyter notebook Predict_Failure_All_ML_Methods.ipynb
 | `build_all_methods.py` | Regenerates every table, figure and metric |
 | `build_project.py` | Regenerates v1 figures/metrics |
 | `results/` | Comparison CSVs, metrics JSON, per-engine predictions |
-| `docs/` | Full written reports (PDF) |
 | `data/` | NASA FD001 train/test/RUL files |
 
 ## Honest limits & next steps
