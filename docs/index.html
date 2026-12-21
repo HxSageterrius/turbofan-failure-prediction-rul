@@ -1,127 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predict Failure — Turbofan RUL · All Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b1220;--panel:#111b30;--line:#22345c;--text:#e8eefc;--muted:#93a5c9;
-        --accent:#ffb454;--blue:#4cc3ff;--good:#3ddc97;--warn:#ffb454;--bad:#ff6b6b}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-  .wrap{max-width:1240px;margin:0 auto;padding:16px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:12px}
-  h1{font-size:22px;margin:0} h1 span{color:var(--accent)}
-  .sub{color:var(--muted);font-size:13px}
-  .grid{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
-  @media(max-width:960px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-  .card h2{font-size:15px;margin:0 0 8px}
-  .card h2 small{color:var(--muted);font-weight:400;font-size:12px}
-  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .presets button{background:#0d1730;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12px}
-  .presets button.active{background:var(--blue);color:#06233a;border-color:var(--blue);font-weight:700}
-  .sensor{display:grid;grid-template-columns:36px 1fr 62px;align-items:center;gap:8px;margin:5px 0}
-  .sensor label{font-size:12px;color:var(--muted);font-weight:700}
-  .sensor output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
-  input[type=range]{width:100%;accent-color:var(--accent);height:14px}
-  .predict{width:100%;margin-top:10px;background:var(--accent);color:#241300;border:none;border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
-  .head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-  .big{font-size:44px;font-weight:800;line-height:1}
-  .big small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
-  .verdict{padding:4px 12px;border-radius:999px;font-weight:700;font-size:12px}
-  .v-Critical{background:#3d1620;color:var(--bad)} .v-Warning{background:#3d2c10;color:var(--warn)} .v-Healthy{background:#0f2f22;color:var(--good)}
-  .hstats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
-  .hstats b{display:block;font-size:16px}
-  .hstats span{color:var(--muted);font-size:11px}
-  .gauge{height:9px;background:#0d1730;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 2px}
-  .gauge>div{height:100%;width:0;transition:width .4s;background:linear-gradient(90deg,var(--bad),var(--warn) 45%,var(--good) 75%)}
-  table{width:100%;border-collapse:collapse;font-size:12.5px}
-  th{color:var(--muted);text-align:right;font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-  th:first-child{text-align:left}
-  td{padding:5px 6px;border-bottom:1px solid #1a2a4d;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  td:first-child{text-align:left}
-  tr.best td{background:#14264a;font-weight:700}
-  tr.best td:first-child{color:var(--accent)}
-  .pred{color:var(--blue);font-weight:700}
-  .tag{font-size:10px;padding:1px 6px;border-radius:999px;font-weight:700}
-  .t-best{background:var(--accent);color:#241300} .t-fail{background:#3d1620;color:var(--bad)} .t-ok{background:#0f2f22;color:var(--good)}
-  .t-Critical{background:#3d1620;color:var(--bad)} .t-Warning{background:#3d2c10;color:var(--warn)} .t-Healthy{background:#0f2f22;color:var(--good)}
-  .bar{display:inline-block;width:56px;height:6px;background:#0d1730;border-radius:99px;vertical-align:middle;margin-left:6px;overflow:hidden}
-  .bar>div{height:100%;background:var(--blue)}
-  .imp{display:grid;grid-template-columns:34px 1fr 40px;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin:3px 0}
-  .imp .bar{width:100%;margin:0}
-  .scroll{overflow-x:auto}
-  .err{color:var(--bad);font-size:12px;margin-top:8px;display:none}
-  footer{color:var(--muted);font-size:11px;text-align:center;padding:6px 0 18px}
+:root{
+  --bg:#0b0f14; --bg2:#0e141c; --card:#121a24; --card2:#16202d;
+  --line:#1f2b3a; --line2:#2a3a4d;
+  --txt:#e8eef5; --mut:#8fa3b8; --dim:#5f738a;
+  --acc:#f5a524; --acc2:#ffb84d; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#16283d 0%,var(--bg) 55%);color:var(--txt);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 40px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
+h1 .amber{color:var(--acc)}
+.sub{color:var(--mut);margin-top:4px;font-size:13px}
+.sub b{color:var(--txt);font-weight:600}
+.live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 0 rgba(251,191,36,.5);animation:pulse 2s infinite}
+.dot.on{background:var(--good);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.card h2 small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500}
+.presets{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.presets button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;font-size:13px;text-align:left;transition:border-color .15s,background .15s,transform .1s}
+.presets button:hover{border-color:var(--line2);transform:translateY(-1px)}
+.presets button.active{border-color:var(--acc);background:rgba(245,165,36,.08)}
+.presets .true{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);white-space:nowrap}
+.sensor{display:grid;grid-template-columns:34px 1fr 62px;align-items:center;gap:8px;padding:3px 0}
+.sensor label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
+.sensor output{font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;color:var(--txt)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:var(--line2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14;box-shadow:0 1px 5px rgba(0,0,0,.5);transition:transform .1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.check{width:100%;margin-top:14px;background:linear-gradient(180deg,var(--acc2),var(--acc));color:#241300;border:0;border-radius:10px;
+  padding:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:filter .15s,transform .1s}
+.check:hover{filter:brightness(1.07)} .check:active{transform:scale(.99)}
+.check:disabled{opacity:.6;cursor:wait}
+.imp{display:grid;grid-template-columns:34px 1fr 44px;gap:8px;align-items:center;font-size:11px;color:var(--mut);padding:2px 0}
+.imp .bar{height:5px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.imp .bar>div{height:100%;background:linear-gradient(90deg,#b97a14,var(--acc));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+@media(max-width:560px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.gaugeWrap{position:relative;width:190px;height:190px}
+.gaugeWrap svg{transform:rotate(-90deg)}
+.gaugeCenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gaugeCenter .num{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.gaugeCenter .cap{font-size:10px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.gaugeCenter .model{font-size:11px;color:var(--acc);font-weight:600;margin-top:2px}
+.verdict{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.02em}
+.v-Critical{background:rgba(248,113,113,.15);color:var(--bad);border:1px solid rgba(248,113,113,.4)}
+.v-Warning{background:rgba(251,191,36,.13);color:var(--warn);border:1px solid rgba(251,191,36,.4)}
+.v-Healthy{background:rgba(52,211,153,.13);color:var(--good);border:1px solid rgba(52,211,153,.4)}
+.action{color:var(--txt);font-size:15px;font-weight:600;margin:10px 0 14px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:118px}
+.chip b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.chip span{font-size:10px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.spread{margin-top:16px}
+.spread .track{position:relative;height:8px;background:var(--bg2);border-radius:99px;margin:14px 4px 6px}
+.spread .band{position:absolute;top:0;height:100%;background:rgba(245,165,36,.35);border-radius:99px;transition:left .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1)}
+.spread .pt{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.spread .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',monospace}
+.tblwrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+thead th{position:sticky;top:0;background:var(--card);color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+  text-align:right;padding:8px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+thead th:first-child{text-align:left}
+tbody td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody td:first-child{text-align:left;font-weight:500}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+tr.best td{background:rgba(245,165,36,.07)}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.pred{color:var(--acc2);font-weight:700}
+.tag{font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;vertical-align:1px}
+.t-best{background:var(--acc);color:#241300}
+.t-fail{background:rgba(248,113,113,.15);color:var(--bad)}
+.t-ok{background:rgba(52,211,153,.13);color:var(--good)}
+.t-Critical{background:rgba(248,113,113,.15);color:var(--bad)}
+.t-Warning{background:rgba(251,191,36,.13);color:var(--warn)}
+.t-Healthy{background:rgba(52,211,153,.13);color:var(--good)}
+.pbar{display:inline-block;vertical-align:middle;width:64px;height:5px;background:var(--bg2);border-radius:99px;margin-left:8px;overflow:hidden}
+.pbar>div{height:100%;background:var(--bad);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.note{margin-top:12px;font-size:12px;color:var(--warn);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:9px 12px;display:none}
+footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}
+footer a{color:var(--mut)}
+.fade{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Predict Failure <span>before the engine dies</span></h1>
-    <div class="sub">NASA C-MAPSS FD001 · 31 trained models checked live · best of each family highlighted</div>
-  </header>
-  <div class="grid">
+  <header class="top">
     <div>
+      <h1>Predict Failure <span class="amber">before the engine dies</span></h1>
+      <div class="sub">NASA C-MAPSS FD001 · <b>31 trained models</b> checked live · best of each family highlighted</div>
+    </div>
+    <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting to model API…</span></div>
+  </header>
+
+  <div class="grid">
+    <div class="stack">
       <section class="card">
-        <h2>Engine sensors <small>14 useful · presets = real test engines</small></h2>
+        <h2>Engine sensors <small>· presets are real test engines</small></h2>
         <div class="presets" id="presets"></div>
         <div id="sliders"></div>
-        <button class="predict" id="predictBtn">Check all 31 models</button>
-        <div class="err" id="err"></div>
+        <button class="check" id="predictBtn">Check all 31 models</button>
+        <div class="note" id="err"></div>
       </section>
       <section class="card">
-        <h2>Sensor importance <small>Random Forest</small></h2>
+        <h2>Sensor importance <small>· Random Forest</small></h2>
         <div id="importance"></div>
       </section>
     </div>
-    <div>
+
+    <div class="stack">
       <section class="card">
-        <div class="head">
-          <div class="big"><span id="rulNum">—</span><small>cycles left · <span id="rulModel">best regressor</span></small></div>
-          <span class="verdict" id="verdict" style="display:none"></span>
-          <div class="hstats">
-            <div><b id="failOut">—</b><span>fail ≤30 cycles</span></div>
-            <div><b id="healthOut">—</b><span>health state</span></div>
-            <div><b id="spreadOut">—</b><span>14 regressors min–max</span></div>
+        <div class="hero">
+          <div class="gaugeWrap">
+            <svg width="190" height="190" viewBox="0 0 190 190">
+              <circle cx="95" cy="95" r="82" fill="none" stroke="#1f2b3a" stroke-width="12"/>
+              <circle id="gaugeArc" cx="95" cy="95" r="82" fill="none" stroke="#f5a524" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"
+                style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1), stroke .4s"/>
+            </svg>
+            <div class="gaugeCenter">
+              <div class="num" id="rulNum">—</div>
+              <div class="cap">cycles left</div>
+              <div class="model" id="rulModel">Bagging</div>
+            </div>
+          </div>
+          <div>
+            <span class="verdict" id="verdict" style="display:none"></span>
+            <div class="action" id="action">Pick a preset or move a slider.</div>
+            <div class="chips">
+              <div class="chip"><b id="failOut">—</b><span>fail ≤30 cycles</span></div>
+              <div class="chip"><b id="healthOut">—</b><span>health state</span></div>
+              <div class="chip"><b id="spreadOut">—</b><span>14 regressors min–max</span></div>
+            </div>
+            <div class="spread">
+              <div class="track"><div class="band" id="spreadBand"></div><div class="pt" id="spreadPt"></div></div>
+              <div class="lbl"><span>0</span><span>regressor spread · headline dot</span><span>125+</span></div>
+            </div>
           </div>
         </div>
-        <div class="gauge"><div id="gaugeFill"></div></div>
-        <div class="sub" id="action">Pick a preset or move a slider.</div>
       </section>
+
       <section class="card">
-        <h2>Regression — cycles left <small>14 models · sorted by test RMSE</small></h2>
-        <div class="scroll"><table><thead><tr><th>Model</th><th>Predicted RUL</th><th>RMSE</th><th>MAE</th><th>R²</th><th>±20%</th></tr></thead><tbody id="regBody"></tbody></table></div>
+        <h2>Regression — cycles left <small>· 14 models, ranked by test RMSE</small></h2>
+        <div class="tblwrap"><table><thead><tr><th>Model</th><th>Predicted</th><th>RMSE</th><th>MAE</th><th>R²</th><th>Within ±20</th></tr></thead><tbody id="regBody"></tbody></table></div>
       </section>
+
       <section class="card">
-        <h2>Fail within 30 cycles? <small>12 classifiers · sorted by test F1</small></h2>
-        <div class="scroll"><table><thead><tr><th>Model</th><th>Probability</th><th>Call</th><th>F1</th><th>AUC</th><th>Recall</th><th>Precision</th><th>Acc</th></tr></thead><tbody id="clfBody"></tbody></table></div>
+        <h2>Fail within 30 cycles? <small>· 12 classifiers, ranked by test F1</small></h2>
+        <div class="tblwrap"><table><thead><tr><th>Model</th><th>Probability</th><th>Call</th><th>F1</th><th>ROC-AUC</th><th>Recall</th><th>Precision</th><th>Accuracy</th></tr></thead><tbody id="clfBody"></tbody></table></div>
       </section>
+
       <section class="card">
-        <h2>Health state <small>5 classifiers · Critical ≤20 · Warning 21–50 · Healthy &gt;50</small></h2>
-        <div class="scroll"><table><thead><tr><th>Model</th><th>State</th><th>P(Critical)</th><th>P(Warning)</th><th>P(Healthy)</th><th>Acc</th><th>macro-F1</th></tr></thead><tbody id="mcBody"></tbody></table></div>
+        <h2>Health state <small>· 5 classifiers</small></h2>
+        <div class="tblwrap"><table><thead><tr><th>Model</th><th>State</th><th>P(Critical)</th><th>P(Warning)</th><th>P(Healthy)</th><th>Accuracy</th><th>Macro-F1</th></tr></thead><tbody id="mcBody"></tbody></table></div>
       </section>
     </div>
   </div>
-  <footer>ML Project 05 · Hafiz Muhammad Hamza Khalid &amp; Muhammad Shahziab · BSCS, Lahore Garrison University · Data: NASA Ames PCoE C-MAPSS FD001 · Metrics verified on 100 unseen test engines</footer>
+
+  <footer>
+    ML Project 05 — Hafiz Muhammad Hamza Khalid · Muhammad Shahziab · BSCS, Lahore Garrison University<br>
+    Data: NASA Ames PCoE C-MAPSS FD001 (Saxena et al., PHM08) · <a href="https://github.com/HxSageterrius/turbofan-failure-prediction-rul">GitHub repo</a>
+  </footer>
 </div>
+
 <script>
 const API = 'https://hxsageterrius-predict-failure-turbofan-rul.hf.space';
 const FALLBACK = {"meta": {"sensors": ["s2", "s3", "s4", "s7", "s8", "s9", "s11", "s12", "s13", "s14", "s15", "s17", "s20", "s21"], "stats": {"s2": {"min": 641.21, "max": 644.53, "mean": 642.6809, "importance": 0.0132}, "s3": {"min": 1571.04, "max": 1616.91, "mean": 1590.5231, "importance": 0.0125}, "s4": {"min": 1382.25, "max": 1441.49, "mean": 1408.9338, "importance": 0.0724}, "s7": {"min": 549.85, "max": 556.06, "mean": 553.3677, "importance": 0.024}, "s8": {"min": 2387.9, "max": 2388.56, "mean": 2388.0967, "importance": 0.0088}, "s9": {"min": 9021.73, "max": 9244.59, "mean": 9065.2429, "importance": 0.1333}, "s11": {"min": 46.85, "max": 48.53, "mean": 47.5412, "importance": 0.6097}, "s12": {"min": 518.69, "max": 523.38, "mean": 521.4135, "importance": 0.044}, "s13": {"min": 2387.88, "max": 2388.56, "mean": 2388.0962, "importance": 0.0116}, "s14": {"min": 8099.94, "max": 8293.72, "mean": 8143.7527, "importance": 0.0229}, "s15": {"min": 8.3249, "max": 8.5848, "mean": 8.4421, "importance": 0.0188}, "s17": {"min": 388.0, "max": 400.0, "mean": 393.2107, "importance": 0.0036}, "s20": {"min": 38.14, "max": 39.43, "mean": 38.8163, "importance": 0.011}, "s21": {"min": 22.8942, "max": 23.6184, "mean": 23.2897, "importance": 0.0139}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799}], "health_labels": ["Critical", "Warning", "Healthy"], "presets": [{"label": "Healthy engine", "engine": 26, "true_rul": 119.0, "sensors": {"s2": 642.31, "s3": 1580.98, "s4": 1402.4, "s7": 554.45, "s8": 2388.02, "s9": 9074.01, "s11": 47.4, "s12": 521.93, "s13": 2387.98, "s14": 8151.64, "s15": 8.4331, "s17": 392.0, "s20": 38.89, "s21": 23.366}}, {"label": "Mid-life engine", "engine": 43, "true_rul": 59.0, "sensors": {"s2": 642.77, "s3": 1594.19, "s4": 1418.4, "s7": 552.25, "s8": 2388.13, "s9": 9052.93, "s11": 47.6, "s12": 520.86, "s13": 2388.16, "s14": 8135.46, "s15": 8.4456, "s17": 394.0, "s20": 38.63, "s21": 23.2379}}, {"label": "Near failure", "engine": 56, "true_rul": 15.0, "sensors": {"s2": 643.32, "s3": 1598.6, "s4": 1416.85, "s7": 551.45, "s8": 2388.23, "s9": 9035.55, "s11": 48.02, "s12": 520.0, "s13": 2388.23, "s14": 8116.7, "s15": 8.5235, "s17": 395.0, "s20": 38.51, "s21": 23.1772}}]}, "results": [{"headline": {"rul_cycles": 113.0, "rul_model": "Bagging", "fail_within_30_probability": 0.0, "fail_model": "Naive Bayes", "health_state": "Healthy", "health_model": "MLP (Neural Net)", "verdict": "Healthy", "recommended_action": "Keep flying \u2014 re-check at the next reading.", "regressor_spread": {"min": 93.9, "max": 115.4, "mean": 109.2}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 113.0}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 110.8}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 106.9}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 113.1}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 111.8}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 112.6}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 108.3}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 115.4}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 93.9}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.4}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.5}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 110.2}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 100.7}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 0.0, "label": "OK >30"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.0, "label": "OK >30"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.0, "label": "OK >30"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.0, "label": "OK >30"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.0, "label": "OK >30"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.0, "label": "OK >30"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.0, "label": "OK >30"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.0, "label": "OK >30"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.0, "label": "OK >30"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.197, "label": "OK >30"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.005, "label": "OK >30"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.0, "label": "OK >30"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Healthy"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.012, "Healthy": 0.988}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}]}, {"headline": {"rul_cycles": 66.8, "rul_model": "Bagging", "fail_within_30_probability": 0.016, "fail_model": "Naive Bayes", "health_state": "Healthy", "health_model": "MLP (Neural Net)", "verdict": "Healthy", "recommended_action": "Keep flying \u2014 re-check at the next reading.", "regressor_spread": {"min": 60.4, "max": 73.7, "mean": 68.1}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 66.8}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 70.1}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 66.9}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 65.8}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 66.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 63.1}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 73.5}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 71.8}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 60.4}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 69.0}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 69.0}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 68.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 69.1}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 73.7}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 0.016, "label": "OK >30"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.041, "label": "OK >30"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.196, "label": "OK >30"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.213, "label": "OK >30"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.103, "label": "OK >30"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.12, "label": "OK >30"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.0, "label": "OK >30"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.046, "label": "OK >30"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.2, "label": "OK >30"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.445, "label": "OK >30"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.025, "label": "OK >30"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.107, "label": "OK >30"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Healthy", "probabilities": {"Critical": 0.001, "Warning": 0.342, "Healthy": 0.656}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Warning", "probabilities": {"Critical": 0.003, "Warning": 0.657, "Healthy": 0.34}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Warning"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Warning", "probabilities": {"Critical": 0.004, "Warning": 0.712, "Healthy": 0.285}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Healthy", "probabilities": {"Critical": 0.002, "Warning": 0.418, "Healthy": 0.579}}]}, {"headline": {"rul_cycles": 13.6, "rul_model": "Bagging", "fail_within_30_probability": 1.0, "fail_model": "Naive Bayes", "health_state": "Critical", "health_model": "MLP (Neural Net)", "verdict": "Critical", "recommended_action": "Ground the engine \u2014 schedule maintenance now.", "regressor_spread": {"min": 12.7, "max": 41.8, "mean": 23.9}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 13.6}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 14.2}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 18.2}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 14.5}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 16.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 12.7}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 16.1}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 15.0}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 20.0}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.7}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.7}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 41.7}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 27.9}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 1.0, "label": "FAIL \u226430"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.81, "label": "FAIL \u226430"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.969, "label": "FAIL \u226430"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.98, "label": "FAIL \u226430"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.953, "label": "FAIL \u226430"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.98, "label": "FAIL \u226430"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.954, "label": "FAIL \u226430"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.955, "label": "FAIL \u226430"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.9, "label": "FAIL \u226430"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.564, "label": "FAIL \u226430"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.925, "label": "FAIL \u226430"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.979, "label": "FAIL \u226430"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Critical", "probabilities": {"Critical": 0.842, "Warning": 0.157, "Healthy": 0.001}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Critical", "probabilities": {"Critical": 0.893, "Warning": 0.107, "Healthy": 0.0}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Critical"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Critical", "probabilities": {"Critical": 0.662, "Warning": 0.333, "Healthy": 0.005}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Critical", "probabilities": {"Critical": 0.966, "Warning": 0.033, "Healthy": 0.001}}]}]};
-let liveMode = false;
-
-let META=null, values={};
+let META=null, values={}, currentPreset=0, liveMode=false, shownRul=0;
 const $=id=>document.getElementById(id);
 const pct=p=>Math.round(p*100)+'%';
+const CIRC=515;
+function countUp(el, to){
+  const from=shownRul, t0=performance.now(), dur=650;
+  function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    el.textContent=(from+(to-from)*e).toFixed(1).replace(/\.0$/,'');
+    if(k<1) requestAnimationFrame(step); else shownRul=to; }
+  requestAnimationFrame(step);
+}
 async function load(){
   try{ META=await (await fetch(API + '/api/meta')).json(); liveMode=true; }
-  catch(e){ META=FALLBACK.meta; }
-  $('presets').innerHTML=META.presets.map((p,i)=>`<button data-i="${i}">${p.label} · #${p.engine} · true ${p.true_rul}</button>`).join('');
+  catch(e){ META=FALLBACK.meta; setLive(false); }
+  $('presets').innerHTML=META.presets.map((p,i)=>`<button data-i="${i}"><span>${p.label} · #${p.engine}</span><span class="true">true ${p.true_rul}</span></button>`).join('');
   document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>applyPreset(+b.dataset.i,b));
   $('sliders').innerHTML=META.sensors.map(s=>{
     const st=META.stats[s];
-    return `<div class="sensor"><label>${s}</label><input type="range" id="sl-${s}" min="${st.min}" max="${st.max}" step="${((st.max-st.min)/200).toFixed(5)}" value="${st.mean}"><output id="out-${s}">${st.mean}</output></div>`;
+    return `<div class="sensor"><label for="sl-${s}">${s}</label><input type="range" id="sl-${s}" aria-label="Sensor ${s}" min="${st.min}" max="${st.max}" step="${((st.max-st.min)/200).toFixed(5)}" value="${st.mean}"><output id="out-${s}">${st.mean}</output></div>`;
   }).join('');
   META.sensors.forEach(s=>{ values[s]=META.stats[s].mean;
     $('sl-'+s).oninput=e=>{values[s]=+e.target.value;$('out-'+s).textContent=(+e.target.value).toFixed(3);clearActive();}; });
@@ -130,39 +217,52 @@ async function load(){
   applyPreset(0,document.querySelector('#presets button'));
 }
 function clearActive(){document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active'));}
-let currentPreset=0;
 function applyPreset(i,btn){ currentPreset=i;
   const p=META.presets[i];
   META.sensors.forEach(s=>{values[s]=p.sensors[s];$('sl-'+s).value=p.sensors[s];$('out-'+s).textContent=p.sensors[s].toFixed(3);});
   clearActive(); if(btn)btn.classList.add('active');
   predict();
 }
+function setLive(on){
+  liveMode=on;
+  $('liveDot').className='dot'+(on?' on':'');
+  $('liveTxt').textContent=on?'Live · 31 models on the API':'Preset results · API deploying';
+}
+function render(d){
+  const h=d.headline;
+  countUp($('rulNum'), h.rul_cycles);
+  $('rulModel').textContent=h.rul_model;
+  const frac=Math.min(1,h.rul_cycles/125);
+  const arc=$('gaugeArc');
+  arc.style.strokeDashoffset=CIRC*(1-frac);
+  arc.style.stroke = h.verdict==='Critical' ? '#f87171' : h.verdict==='Warning' ? '#fbbf24' : '#34d399';
+  const v=$('verdict'); v.style.display='inline-block'; v.textContent=h.verdict; v.className='verdict v-'+h.verdict;
+  $('action').textContent=h.recommended_action;
+  $('failOut').textContent=pct(h.fail_within_30_probability);
+  $('healthOut').textContent=h.health_state;
+  $('spreadOut').textContent=h.regressor_spread.min+' – '+h.regressor_spread.max;
+  const lo=Math.min(100,h.regressor_spread.min/125*100), hi=Math.min(100,h.regressor_spread.max/125*100);
+  $('spreadBand').style.left=lo+'%'; $('spreadBand').style.width=Math.max(1,hi-lo)+'%';
+  $('spreadPt').style.left=frac*100+'%';
+  $('regBody').innerHTML=d.regressors.map((m,i)=>`<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${m.prediction}</td><td>${m.rmse}</td><td>${m.mae}</td><td>${m.r2}</td><td>${m.within20_pct}%</td></tr>`).join('');
+  $('clfBody').innerHTML=d.classifiers.map((m,i)=>`<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${pct(m.probability)}<span class="pbar"><div style="width:${m.probability*100}%"></div></span></td><td><span class="tag ${m.label.startsWith('FAIL')?'t-fail':'t-ok'}">${m.label}</span></td><td>${m.f1}</td><td>${m.roc_auc}</td><td>${m.recall}</td><td>${m.precision}</td><td>${m.accuracy}</td></tr>`).join('');
+  $('mcBody').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{};
+    return `<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td><span class="tag t-${m.state}">${m.state}</span></td><td>${p.Critical!==undefined?pct(p.Critical):'—'}</td><td>${p.Warning!==undefined?pct(p.Warning):'—'}</td><td>${p.Healthy!==undefined?pct(p.Healthy):'—'}</td><td>${m.accuracy}</td><td>${m.f1_macro}</td></tr>`;}).join('');
+}
 async function predict(){
   $('err').style.display='none';
+  const btn=$('predictBtn'); btn.disabled=true; btn.textContent='Checking 31 models…';
   try{
     const r=await fetch(API + '/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sensors:values})});
     if(!r.ok)throw new Error('API '+r.status);
-    const d=await r.json(); liveMode=true; render(d);
+    render(await r.json()); setLive(true);
   }catch(e){
+    setLive(false);
     render(FALLBACK.results[currentPreset]);
     $('err').textContent='Verified preset results shown — live model API still deploying; sliders go live when it is up.';
     $('err').style.display='block';
   }
-}
-function render(d){
-    const h=d.headline;
-    $('rulNum').textContent=h.rul_cycles;
-    $('rulModel').textContent=h.rul_model;
-    $('gaugeFill').style.width=Math.min(100,h.rul_cycles/125*100)+'%';
-    const v=$('verdict'); v.style.display='inline-block'; v.textContent=h.verdict; v.className='verdict v-'+h.verdict;
-    $('action').textContent=h.recommended_action;
-    $('failOut').textContent=pct(h.fail_within_30_probability);
-    $('healthOut').textContent=h.health_state;
-    $('spreadOut').textContent=h.regressor_spread.min+' – '+h.regressor_spread.max;
-    $('regBody').innerHTML=d.regressors.map((m,i)=>`<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${m.prediction}</td><td>${m.rmse}</td><td>${m.mae}</td><td>${m.r2}</td><td>${m.within20_pct}%</td></tr>`).join('');
-    $('clfBody').innerHTML=d.classifiers.map((m,i)=>`<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${pct(m.probability)}<span class="bar"><div style="width:${m.probability*100}%"></div></span></td><td><span class="tag ${m.label.startsWith('FAIL')?'t-fail':'t-ok'}">${m.label}</span></td><td>${m.f1}</td><td>${m.roc_auc}</td><td>${m.recall}</td><td>${m.precision}</td><td>${m.accuracy}</td></tr>`).join('');
-    $('mcBody').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{};
-      return `<tr class="${i===0?'best':''}"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td><span class="tag t-${m.state}">${m.state}</span></td><td>${p.Critical!==undefined?pct(p.Critical):'—'}</td><td>${p.Warning!==undefined?pct(p.Warning):'—'}</td><td>${p.Healthy!==undefined?pct(p.Healthy):'—'}</td><td>${m.accuracy}</td><td>${m.f1_macro}</td></tr>`;}).join('');
+  btn.disabled=false; btn.textContent='Check all 31 models';
 }
 $('predictBtn').onclick=predict;
 load();
