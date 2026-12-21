@@ -104,6 +104,29 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px;line-he
 footer a{color:var(--mut)}
 .fade{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chart{position:relative}
+.crow{display:grid;grid-template-columns:150px 1fr 118px;gap:10px;align-items:center;padding:4px 6px;border-radius:8px;transition:background .12s}
+.crow:hover{background:rgba(255,255,255,.03)}
+.crow.best{background:rgba(245,165,36,.07);box-shadow:inset 3px 0 0 var(--acc)}
+.cname{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrack{position:relative;height:16px;background:var(--bg2);border-radius:5px}
+.cbar{position:absolute;left:0;top:2px;height:12px;border-radius:4px;background:linear-gradient(90deg,#b97a14,var(--acc));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.cbar.best{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.cbar.fail{background:linear-gradient(90deg,#b91c1c,var(--bad))}
+.cbar.ok{background:linear-gradient(90deg,#047857,var(--good))}
+.cval{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);text-align:right;white-space:nowrap}
+.cval b{color:var(--txt);font-size:12px}
+.thresh{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed rgba(248,113,113,.55)}
+.thresh.warn{border-left-color:rgba(251,191,36,.55)}
+.axis{display:grid;grid-template-columns:150px 1fr 118px;gap:10px;padding:2px 6px 8px}
+.axis .scale{position:relative;height:14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim)}
+.axis .scale span{position:absolute;transform:translateX(-50%)}
+.stackbar{display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--bg2)}
+.stackbar>div{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.seg-c{background:#ef4444}.seg-w{background:#f59e0b}.seg-h{background:#22c55e}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mut);margin:2px 6px 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:640px){.crow,.axis{grid-template-columns:104px 1fr 86px}.cname{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,18 +188,21 @@ footer a{color:var(--mut)}
       </section>
 
       <section class="card">
-        <h2>Regression — cycles left <small>· 14 models, ranked by test RMSE</small></h2>
-        <div class="tblwrap"><table><thead><tr><th>Model</th><th>Predicted</th><th>RMSE</th><th>MAE</th><th>R²</th><th>Within ±20</th></tr></thead><tbody id="regBody"></tbody></table></div>
+        <h2>Regression — cycles left <small>· 14 models, ranked by test RMSE · bars = predicted cycles</small></h2>
+        <div class="axis"><span></span><div class="scale"><span style="left:0%">0</span><span style="left:24%">30 fail</span><span style="left:40%">50 warn</span><span style="left:100%">125</span></div><span></span></div>
+        <div class="chart" id="regChart"></div>
       </section>
 
       <section class="card">
-        <h2>Fail within 30 cycles? <small>· 12 classifiers, ranked by test F1</small></h2>
-        <div class="tblwrap"><table><thead><tr><th>Model</th><th>Probability</th><th>Call</th><th>F1</th><th>ROC-AUC</th><th>Recall</th><th>Precision</th><th>Accuracy</th></tr></thead><tbody id="clfBody"></tbody></table></div>
+        <h2>Fail within 30 cycles? <small>· 12 classifiers, ranked by test F1 · dashed line = 50% call threshold</small></h2>
+        <div class="axis"><span></span><div class="scale"><span style="left:0%">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div><span></span></div>
+        <div class="chart" id="clfChart"></div>
       </section>
 
       <section class="card">
-        <h2>Health state <small>· 5 classifiers</small></h2>
-        <div class="tblwrap"><table><thead><tr><th>Model</th><th>State</th><th>P(Critical)</th><th>P(Warning)</th><th>P(Healthy)</th><th>Accuracy</th><th>Macro-F1</th></tr></thead><tbody id="mcBody"></tbody></table></div>
+        <h2>Health state <small>· 5 classifiers · stacked state probabilities</small></h2>
+        <div class="legend"><span><i class="seg-c"></i>Critical ≤20</span><span><i class="seg-w"></i>Warning 21–50</span><span><i class="seg-h"></i>Healthy &gt;50</span></div>
+        <div class="chart" id="mcChart"></div>
       </section>
     </div>
   </div>
@@ -244,10 +270,10 @@ function render(d){
   const lo=Math.min(100,h.regressor_spread.min/125*100), hi=Math.min(100,h.regressor_spread.max/125*100);
   $('spreadBand').style.left=lo+'%'; $('spreadBand').style.width=Math.max(1,hi-lo)+'%';
   $('spreadPt').style.left=frac*100+'%';
-  $('regBody').innerHTML=d.regressors.map((m,i)=>`<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${m.prediction}</td><td>${m.rmse}</td><td>${m.mae}</td><td>${m.r2}</td><td>${m.within20_pct}%</td></tr>`).join('');
-  $('clfBody').innerHTML=d.classifiers.map((m,i)=>`<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td class="pred">${pct(m.probability)}<span class="pbar"><div style="width:${m.probability*100}%"></div></span></td><td><span class="tag ${m.label.startsWith('FAIL')?'t-fail':'t-ok'}">${m.label}</span></td><td>${m.f1}</td><td>${m.roc_auc}</td><td>${m.recall}</td><td>${m.precision}</td><td>${m.accuracy}</td></tr>`).join('');
-  $('mcBody').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{};
-    return `<tr class="${i===0?'best':''} fade" style="animation-delay:${i*25}ms"><td>${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</td><td><span class="tag t-${m.state}">${m.state}</span></td><td>${p.Critical!==undefined?pct(p.Critical):'—'}</td><td>${p.Warning!==undefined?pct(p.Warning):'—'}</td><td>${p.Healthy!==undefined?pct(p.Healthy):'—'}</td><td>${m.accuracy}</td><td>${m.f1_macro}</td></tr>`;}).join('');
+  $('regChart').innerHTML=d.regressors.map((m,i)=>`<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="ctrack"><span class="cbar ${i===0?'best':''}" style="width:${Math.min(100,m.prediction/125*100)}%"></span><span class="thresh" style="left:24%"></span><span class="thresh warn" style="left:40%"></span></span><span class="cval"><b>${m.prediction}</b> · RMSE ${m.rmse}</span></div>`).join('');
+  $('clfChart').innerHTML=d.classifiers.map((m,i)=>`<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="ctrack"><span class="cbar ${m.label.startsWith('FAIL')?'fail':'ok'}" style="width:${m.probability*100}%"></span><span class="thresh" style="left:50%"></span></span><span class="cval"><b>${pct(m.probability)}</b> · F1 ${m.f1}</span></div>`).join('');
+  $('mcChart').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{Critical:m.state==='Critical'?1:0,Warning:m.state==='Warning'?1:0,Healthy:m.state==='Healthy'?1:0};
+    return `<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="stackbar"><span class="seg-c" style="width:${(p.Critical||0)*100}%"></span><span class="seg-w" style="width:${(p.Warning||0)*100}%"></span><span class="seg-h" style="width:${(p.Healthy||0)*100}%"></span></span><span class="cval"><b>${m.state}</b> · F1 ${m.f1_macro}</span></div>`;}).join('');
 }
 async function predict(){
   $('err').style.display='none';
