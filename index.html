@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurboGuard AI — NASA C-MAPSS FD001 Interactive ML Dashboard</title>
+  <meta name="description" content="Premium interactive predictive maintenance dashboard for NASA C-MAPSS FD001 Turbofan Remaining Useful Life (RUL) prediction with live inline editing and charts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>TurboGuard AI</strong>
+          <span>FD001 · Project 05</span>
+        </div>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <ul class="nav-list" id="navList">
+        <li>
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Overview
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="simulator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/><path d="M12 7v1"/><path d="M7 12h1"/><path d="M16 12h1"/></svg>
+            Live Simulator
+            <span class="nav-pill">LIVE</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="regression">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            Regression
+            <span class="nav-pill" id="navRegCount">14</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="classification">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Classification
+            <span class="nav-pill" id="navClsCount">12</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="engines">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>
+            Engine Explorer
+            <span class="nav-pill" id="navEngCount">100</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="pca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="15" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="17" cy="13" r="2"/><circle cx="10" cy="17" r="1.5"/><circle cx="16" cy="7" r="1.5"/><path d="M3 3v18h18"/></svg>
+            PCA &amp; Sensors
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="status-box">
+          <div class="status-row">
+            <span class="status-dot" id="stateDot"></span>
+            <span id="stateText">Default Dataset</span>
+          </div>
+          <div class="status-meta" id="stateMeta">Auto-saved to browser storage</div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn btn-sm btn-ghost" id="btnExportJson" title="Export full edited JSON state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <label class="btn btn-sm btn-ghost" style="cursor:pointer" title="Import JSON state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+            <input type="file" id="inputImportJson" accept=".json" hidden />
+          </label>
+        </div>
+        <button class="btn btn-sm btn-danger" id="btnResetAll" style="width:100%">
+          Reset All to Defaults
+        </button>
+        <div class="sidebar-meta">
+          Hafiz Muhammad Hamza Khalid<br />FA-2023-BSCS-283 · 19 Dec 2026
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="page-title" id="topbarTitle">Overview</div>
+            <div class="page-sub" id="topbarSub">NASA C-MAPSS FD001 · Remaining Useful Life Forecasting</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="edit-mode-banner">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Click any table value to edit live
+          </span>
+          <button class="btn btn-sm btn-primary" data-goto="simulator">Open Simulator</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== VIEW 1: OVERVIEW ===================== -->
+        <section class="view-panel active" id="view-overview">
+          <div class="hero-banner">
+            <div>
+              <div class="hero-kicker">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                NASA C-MAPSS FD001 · Predictive Maintenance
+              </div>
+              <h1>Predict Engine Failure<br />Before It Happens</h1>
+              <p>Interactive ML lab workbench covering <strong>14 regression models</strong>, <strong>12 binary classifiers</strong>, <strong>3 health states</strong>, real <strong>FD001 sensor drift curves</strong>, PCA clustering, and <strong>100 unseen test engines</strong> — every value is editable and every chart updates live.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="engines">Edit Engine Data</button>
+              <button class="btn" data-goto="regression">Compare 14 Models</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-5" id="overviewKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Predicted vs. True RUL (Unseen Engines)</div>
+                  <div class="card-desc">Ideal diagonal + live ±<span id="ovTolLabel">20</span>-cycle tolerance band · updates when you edit engines</div>
+                </div>
+                <span class="badge badge-cyan" id="ovScatterBadge">100 Engines</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="ovPredScatter"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Residual Error Distribution</div>
+                  <div class="card-desc">Predicted − True RUL (cycles). Negative = early warning, Positive = late.</div>
+                </div>
+                <span class="badge badge-emerald" id="ovResBadge">MAE 13.2</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="ovResidualHist"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Real Sensor Drift Before Failure</div>
+                  <div class="card-desc">Median + 10th–90th percentile across 100 run-to-failure training engines</div>
+                </div>
+                <div class="seg-group" id="ovDriftSelector">
+                  <button class="seg-btn active" data-sensor="s4">s4</button>
+                  <button class="seg-btn" data-sensor="s11">s11</button>
+                  <button class="seg-btn" data-sensor="s9">s9</button>
+                  <button class="seg-btn" data-sensor="s12">s12</button>
+                  <button class="seg-btn" data-sensor="s7">s7</button>
+                  <button class="seg-btn" data-sensor="s15">s15</button>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="ovDriftChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Fleet Health Breakdown</div>
+                  <div class="card-desc">Classified from True RUL using your live Critical / Warning thresholds</div>
+                </div>
+                <button class="btn btn-sm btn-ghost" data-goto="engines">Adjust Thresholds</button>
+              </div>
+              <div class="chart-box">
+                <canvas id="ovHealthDoughnut"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: LIVE SIMULATOR ===================== -->
+        <section class="view-panel" id="view-simulator">
+          <div class="hint-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            This simulator runs <strong>real Ridge Regression coefficients</strong> trained on all 20,631 rows of <code>train_FD001.txt</code> (verified test RMSE: <span id="simModelRmse" class="mono">21.69</span> cycles). Adjust any sensor slider or type exact numbers to forecast RUL live.
+          </div>
+
+          <div class="sim-layout">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Sensor Telemetry Controls (14 Useful Sensors)</div>
+                  <div class="card-desc">6 constant FD001 sensors (s1, s5, s10, s16, s18, s19) are excluded</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select class="select" id="simEnginePicker" aria-label="Load test engine"></select>
+                  <button class="btn btn-sm btn-ghost" id="simPresetHealthy">Healthy</button>
+                  <button class="btn btn-sm btn-ghost" id="simPresetWarning">Warning</button>
+                  <button class="btn btn-sm btn-danger" id="simPresetCritical">Critical</button>
+                </div>
+              </div>
+              <div class="slider-grid" id="simSliders"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Live RUL Forecast</div>
+                    <div class="card-desc" id="simSourceLabel">Loaded: Engine #1 (real test reading)</div>
+                  </div>
+                  <span class="badge badge-emerald" id="simStateBadge">Healthy</span>
+                </div>
+
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" viewBox="0 0 220 220">
+                    <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="16" stroke-dasharray="414.7 552.9" stroke-linecap="round" transform="rotate(135 110 110)" />
+                    <circle id="simGaugeArc" cx="110" cy="110" r="88" fill="none" stroke="#10b981" stroke-width="16" stroke-dasharray="300 552.9" stroke-linecap="round" transform="rotate(135 110 110)" style="transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;" />
+                    <text x="110" y="108" text-anchor="middle" class="gauge-val" id="simGaugeVal">98</text>
+                    <text x="110" y="132" text-anchor="middle" class="gauge-sub">Cycles Left</text>
+                  </svg>
+                </div>
+
+                <div class="sim-stats">
+                  <div class="sim-stat">
+                    <strong id="simFailProb">2%</strong>
+                    <span>Fail ≤30 Risk</span>
+                  </div>
+                  <div class="sim-stat">
+                    <strong id="simTrueCompare">—</strong>
+                    <span>True RUL</span>
+                  </div>
+                  <div class="sim-stat">
+                    <strong id="simPcaPos">0.0, 0.0</strong>
+                    <span>PC1, PC2</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Top Sensor Contributions to RUL</div>
+                    <div class="card-desc">Deviation from fleet mean × Ridge weight (cycles impact)</div>
+                  </div>
+                </div>
+                <div class="chart-box short">
+                  <canvas id="simContribChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 3: REGRESSION ===================== -->
+        <section class="view-panel" id="view-regression">
+          <div class="kpi-grid" id="regKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Model Benchmark Comparison</div>
+                  <div class="card-desc">Lower is better for RMSE / MAE · Higher is better for R² / Within ±20%</div>
+                </div>
+                <div class="seg-group" id="regMetricToggle">
+                  <button class="seg-btn active" data-metric="RMSE">RMSE</button>
+                  <button class="seg-btn" data-metric="MAE">MAE</button>
+                  <button class="seg-btn" data-metric="R2">R²</button>
+                  <button class="seg-btn" data-metric="within20_pct">±20%</button>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="regBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Accuracy vs. Training Time</div>
+                  <div class="card-desc">Lower-left corner = fast and accurate</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="regSpeedScatter"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div>
+                  <div class="card-title">Editable Regression Models Table</div>
+                  <div class="card-desc">Click any model name or metric cell to edit — charts &amp; KPIs refresh immediately</div>
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <button class="btn btn-sm btn-primary" id="btnAddReg">+ Add Model</button>
+                <button class="btn btn-sm btn-ghost" id="btnExportRegCsv">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px">#</th>
+                    <th>Model</th>
+                    <th class="num">RMSE ↓</th>
+                    <th class="num">MAE ↓</th>
+                    <th class="num">R² ↑</th>
+                    <th class="num">Within ±20% ↑</th>
+                    <th class="num">Train (s)</th>
+                    <th class="center">Status</th>
+                    <th class="center" style="width:52px">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="regTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: CLASSIFICATION ===================== -->
+        <section class="view-panel" id="view-classification">
+          <div class="kpi-grid" id="clsKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Binary Failure-Within-30-Cycles Comparison</div>
+                  <div class="card-desc">25 of 100 test engines fail within 30 cycles · Recall &amp; F1 matter most</div>
+                </div>
+                <div class="seg-group" id="clsMetricToggle">
+                  <button class="seg-btn active" data-metric="F1">F1</button>
+                  <button class="seg-btn" data-metric="ROC_AUC">ROC-AUC</button>
+                  <button class="seg-btn" data-metric="Recall">Recall</button>
+                  <button class="seg-btn" data-metric="Precision">Precision</button>
+                  <button class="seg-btn" data-metric="Accuracy">Accuracy</button>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="clsBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Precision vs. Recall Trade-off</div>
+                  <div class="card-desc">Top-right = catches failures with few false alarms</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="clsPrScatter"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="toolbar">
+                <div>
+                  <div class="card-title">Editable Binary Classifiers (12)</div>
+                  <div class="card-desc">Click any value to edit live</div>
+                </div>
+                <div class="toolbar-right">
+                  <button class="btn btn-sm btn-primary" id="btnAddCls">+ Add Model</button>
+                  <button class="btn btn-sm btn-ghost" id="btnExportClsCsv">Export CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">Acc</th>
+                      <th class="num">Prec</th>
+                      <th class="num">Rec</th>
+                      <th class="num">F1</th>
+                      <th class="num">AUC</th>
+                      <th class="center">Del</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">3 Health States (Multiclass)</div>
+                  <div class="card-desc">Critical ≤20 · Warning 21–50 · Healthy &gt;50</div>
+                </div>
+              </div>
+              <div class="chart-box short" style="margin-bottom:14px;">
+                <canvas id="multiBarChart"></canvas>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">Accuracy</th>
+                      <th class="num">Macro-F1</th>
+                    </tr>
+                  </thead>
+                  <tbody id="multiTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: ENGINE EXPLORER ===================== -->
+        <section class="view-panel" id="view-engines">
+          <div class="threshold-bar">
+            <div class="threshold-item">
+              <span class="badge badge-rose">Critical ≤</span>
+              <input type="number" id="thrCritical" class="input input-sm input-mono" min="1" max="100" value="20" />
+              <span>cycles</span>
+            </div>
+            <div class="threshold-item">
+              <span class="badge badge-amber">Warning ≤</span>
+              <input type="number" id="thrWarning" class="input input-sm input-mono" min="5" max="125" value="50" />
+              <span>cycles</span>
+            </div>
+            <div class="threshold-item">
+              <span class="badge badge-cyan">Tolerance ±</span>
+              <input type="number" id="thrTolerance" class="input input-sm input-mono" min="1" max="60" value="20" />
+              <span>cycles</span>
+            </div>
+            <span style="margin-left:auto; font-size:0.74rem; color:var(--text-muted);">
+              Editing thresholds updates KPIs, badges &amp; charts everywhere
+            </span>
+          </div>
+
+          <div class="kpi-grid" id="engKpis"></div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Live True vs. Predicted RUL (Filtered Engines)</div>
+                <div class="card-desc">Click any point to inspect that engine in the side drawer</div>
+              </div>
+              <span class="badge badge-cyan" id="engChartBadge">100 shown</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="engCompareChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input type="text" class="input" id="engSearch" placeholder="Search engine # (e.g. 79)..." style="width:210px;" />
+                <select class="select" id="engFilter">
+                  <option value="all">All engines</option>
+                  <option value="within">Within ±tolerance</option>
+                  <option value="missed">Missed (&gt; tolerance)</option>
+                  <option value="critical">Critical</option>
+                  <option value="warning">Warning</option>
+                  <option value="healthy">Healthy</option>
+                </select>
+                <select class="select" id="engSort">
+                  <option value="unit">Sort: Engine #</option>
+                  <option value="absDesc">Sort: Worst Error</option>
+                  <option value="trueAsc">Sort: Lowest True RUL</option>
+                  <option value="predAsc">Sort: Lowest Pred RUL</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <button class="btn btn-sm btn-primary" id="btnAddEngine">+ Add Engine</button>
+                <button class="btn btn-sm btn-ghost" id="btnExportEngCsv">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Engine</th>
+                    <th class="num">Last Cycle</th>
+                    <th class="num">True RUL (Edit)</th>
+                    <th class="num">Pred RUL (Edit)</th>
+                    <th class="num">Error</th>
+                    <th class="num">|Error|</th>
+                    <th class="center">Hit</th>
+                    <th class="center">Health State</th>
+                    <th class="center">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="engTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 6: PCA & SENSORS ===================== -->
+        <section class="view-panel" id="view-pca">
+          <div class="kpi-grid" id="pcaKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Real 2D PCA Projection (100 Test Engines)</div>
+                  <div class="card-desc">Computed directly from standardized FD001 sensor readings · colored by live Health State</div>
+                </div>
+                <span class="badge badge-violet">No synthetic points</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="pcaScatterChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Sensor Correlation with RUL (|r|)</div>
+                  <div class="card-desc">Pearson correlation across 20,631 training cycles (red = rises before failure, green = drops)</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="sensorCorrChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Degradation Trajectory (Cycles Before Failure)</div>
+                  <div class="card-desc">Median line with p10–p90 spread across all 100 training engines</div>
+                </div>
+                <div class="seg-group" id="pcaDriftSelector">
+                  <button class="seg-btn active" data-sensor="s11">s11</button>
+                  <button class="seg-btn" data-sensor="s4">s4</button>
+                  <button class="seg-btn" data-sensor="s9">s9</button>
+                  <button class="seg-btn" data-sensor="s12">s12</button>
+                  <button class="seg-btn" data-sensor="s7">s7</button>
+                  <button class="seg-btn" data-sensor="s15">s15</button>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="pcaDriftChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">14 Useful Sensors Reference</div>
+                  <div class="card-desc">Training set statistics (min / mean / max / Pearson r)</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:290px; overflow-y:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Sensor</th>
+                      <th>Description</th>
+                      <th class="num">Mean</th>
+                      <th class="num">r (RUL)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sensorStatsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER ENGINE INSPECTOR DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="engineDrawer" aria-label="Engine inspector">
+    <div class="drawer-head">
+      <div>
+        <div class="card-title" id="drawerTitle">Engine #—</div>
+        <div class="card-desc" id="drawerSub">Last recorded cycle telemetry</div>
+      </div>
+      <button class="btn btn-sm btn-icon btn-ghost" id="drawerClose" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <button class="btn btn-sm btn-danger" id="drawerDeleteBtn">Delete Engine</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm btn-ghost" id="drawerSimBtn">Send to Simulator</button>
+        <button class="btn btn-sm btn-primary" id="drawerDoneBtn">Done</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
