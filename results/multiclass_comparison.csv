@@ -1,0 +1,6 @@
+model,Accuracy,F1_macro
+MLP (Neural Net),0.89,0.833
+Random Forest,0.87,0.824
+SVM (RBF),0.86,0.823
+Logistic Regression,0.86,0.818
+Gradient Boosting (Hist),0.86,0.799

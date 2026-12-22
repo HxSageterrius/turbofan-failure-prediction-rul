@@ -1,0 +1,13 @@
+model,Accuracy,Precision,Recall,F1,ROC_AUC,train_s
+Naive Bayes,0.94,0.852,0.92,0.885,0.988,0.0
+SVM (RBF),0.93,0.821,0.92,0.868,0.979,16.7
+Logistic Regression,0.92,0.815,0.88,0.846,0.978,0.1
+Random Forest,0.92,0.905,0.76,0.826,0.984,9.2
+Bagging,0.92,0.947,0.72,0.818,0.977,15.3
+Extra Trees,0.92,0.947,0.72,0.818,0.985,3.2
+Decision Tree,0.9,0.778,0.84,0.808,0.929,0.3
+MLP (Neural Net),0.91,0.9,0.72,0.8,0.983,4.0
+KNN Classifier,0.9,0.895,0.68,0.773,0.979,0.1
+AdaBoost,0.9,0.895,0.68,0.773,0.974,18.5
+Stacking Ensemble,0.9,0.895,0.68,0.773,0.977,6.2
+Gradient Boosting (Hist),0.89,0.889,0.64,0.744,0.98,1.0
