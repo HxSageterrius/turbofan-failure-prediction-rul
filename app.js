@@ -471,8 +471,6 @@
         animation: { animateScale: true, animateRotate: true }
       }
     });
-      }
-    });
   }
 
   function renderDriftChart(canvasId, sensorKey) {
