@@ -158,9 +158,17 @@
       charts[id].destroy();
     }
     const canvas = document.getElementById(id);
-    if (!canvas) return null;
-    charts[id] = new Chart(canvas, config);
-    return charts[id];
+    if (!canvas) {
+      console.warn(`Chart canvas not found: ${id}`);
+      return null;
+    }
+    try {
+      charts[id] = new Chart(canvas, config);
+      return charts[id];
+    } catch (e) {
+      console.error(`Failed to create chart "${id}":`, e);
+      return null;
+    }
   }
 
   function makeEditableSpan({ value, display, isText = false, min, max, step, onCommit }) {
@@ -344,31 +352,30 @@
           },
           {
             label: "Ideal (y = x)",
-            type: "line",
             data: [{ x: 0, y: 0 }, { x: 150, y: 150 }],
             borderColor: COLORS.whiteSoft,
             borderDash: [6, 5],
             borderWidth: 1.5,
             pointRadius: 0,
-            segment: { borderDash: [6, 5] }
+            showLine: true
           },
           {
             label: `+${tol} band`,
-            type: "line",
             data: [{ x: 0, y: tol }, { x: 150, y: 150 + tol }],
             borderColor: COLORS.whiteSoft2,
             borderDash: [3, 4],
             borderWidth: 1,
-            pointRadius: 0
+            pointRadius: 0,
+            showLine: true
           },
           {
             label: `-${tol} band`,
-            type: "line",
             data: [{ x: tol, y: 0 }, { x: 150, y: 150 - tol }],
             borderColor: COLORS.whiteSoft2,
             borderDash: [3, 4],
             borderWidth: 1,
-            pointRadius: 0
+            pointRadius: 0,
+            showLine: true
           }
         ]
       },

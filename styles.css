@@ -21,6 +21,17 @@
   --grey: #8e8e8e;
   --grey-soft: rgba(142, 142, 142, 0.12);
 
+  --cyan: #a1a1a6;
+  --cyan-soft: rgba(161, 166, 166, 0.12);
+  --emerald: #a1a1a6;
+  --emerald-soft: rgba(161, 166, 166, 0.12);
+  --amber: #a1a1a6;
+  --amber-soft: rgba(161, 166, 166, 0.12);
+  --rose: #a1a1a6;
+  --rose-soft: rgba(161, 166, 166, 0.12);
+  --violet: #a1a1a6;
+  --violet-soft: rgba(161, 166, 166, 0.12);
+
   --sidebar-w: 240px;
   --topbar-h: 60px;
   --radius: 12px;
