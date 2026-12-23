@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a0a0a'/%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9l1-8z' fill='%23f5f5f7'/%3E%3C/svg%3E" />
   <title>TurboGuard AI — NASA C-MAPSS FD001 Interactive ML Dashboard</title>
   <meta name="description" content="Premium interactive predictive maintenance dashboard for NASA C-MAPSS FD001 Turbofan Remaining Useful Life (RUL) prediction with live inline editing and charts." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -74,30 +75,25 @@
       </ul>
 
       <div class="sidebar-footer">
-        <div class="status-box">
-          <div class="status-row">
-            <span class="status-dot" id="stateDot"></span>
-            <span id="stateText">Default Dataset</span>
-          </div>
+        <div class="status-line">
+          <span class="status-dot" id="stateDot"></span>
+          <span id="stateText">Default Dataset</span>
+        </div>
+        <details class="sidebar-tools">
+          <summary>Data tools</summary>
           <div class="status-meta" id="stateMeta">Auto-saved to browser storage</div>
-        </div>
-        <div class="sidebar-actions">
-          <button class="btn btn-sm btn-ghost" id="btnExportJson" title="Export full edited JSON state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Export
-          </button>
-          <label class="btn btn-sm btn-ghost" style="cursor:pointer" title="Import JSON state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Import
-            <input type="file" id="inputImportJson" accept=".json" hidden />
-          </label>
-        </div>
-        <button class="btn btn-sm btn-danger" id="btnResetAll" style="width:100%">
-          Reset All to Defaults
-        </button>
-        <div class="sidebar-meta">
-          Hafiz Muhammad Hamza Khalid<br />FA-2023-BSCS-283 · 19 Dec 2026
-        </div>
+          <div class="sidebar-actions">
+            <button class="btn btn-sm btn-ghost" id="btnExportJson" title="Export full edited JSON state">Export</button>
+            <label class="btn btn-sm btn-ghost" style="cursor:pointer" title="Import JSON state">
+              Import
+              <input type="file" id="inputImportJson" accept=".json" hidden />
+            </label>
+          </div>
+          <button class="btn btn-sm btn-danger" id="btnResetAll" style="width:100%">Reset All</button>
+          <div class="sidebar-meta">
+            Hafiz Muhammad Hamza Khalid<br />FA-2023-BSCS-283 · 19 Dec 2026
+          </div>
+        </details>
       </div>
     </aside>
 
@@ -113,13 +109,6 @@
             <div class="page-sub" id="topbarSub">NASA C-MAPSS FD001 · Remaining Useful Life Forecasting</div>
           </div>
         </div>
-        <div class="topbar-right">
-          <span class="edit-mode-banner">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            Click any table value to edit live
-          </span>
-          <button class="btn btn-sm btn-primary" data-goto="simulator">Open Simulator</button>
-        </div>
       </header>
 
       <main class="content">
@@ -132,11 +121,10 @@
                 NASA C-MAPSS FD001 · Predictive Maintenance
               </div>
               <h1>Predict Engine Failure<br />Before It Happens</h1>
-              <p>Interactive ML lab workbench covering <strong>14 regression models</strong>, <strong>12 binary classifiers</strong>, <strong>3 health states</strong>, real <strong>FD001 sensor drift curves</strong>, PCA clustering, and <strong>100 unseen test engines</strong> — every value is editable and every chart updates live.</p>
+              <p>FD001 turbofan remaining useful life forecasting — 14 regression models, 12 classifiers, and 100 test engines, all editable and updating live.</p>
             </div>
             <div class="hero-actions">
-              <button class="btn btn-primary" data-goto="engines">Edit Engine Data</button>
-              <button class="btn" data-goto="regression">Compare 14 Models</button>
+              <button class="btn btn-primary" data-goto="simulator">Open Simulator</button>
             </div>
           </div>
 
@@ -147,9 +135,8 @@
               <div class="card-head">
                 <div>
                   <div class="card-title">Predicted vs. True RUL (Unseen Engines)</div>
-                  <div class="card-desc">Ideal diagonal + live ±<span id="ovTolLabel">20</span>-cycle tolerance band · updates when you edit engines</div>
+                  <div class="card-desc">Ideal diagonal + live ±<span id="ovTolLabel">20</span>-cycle tolerance band · click any point to inspect</div>
                 </div>
-                <span class="badge badge-cyan" id="ovScatterBadge">100 Engines</span>
               </div>
               <div class="chart-box tall">
                 <canvas id="ovPredScatter"></canvas>
@@ -162,7 +149,6 @@
                   <div class="card-title">Residual Error Distribution</div>
                   <div class="card-desc">Predicted − True RUL (cycles). Negative = early warning, Positive = late.</div>
                 </div>
-                <span class="badge badge-emerald" id="ovResBadge">MAE 13.2</span>
               </div>
               <div class="chart-box tall">
                 <canvas id="ovResidualHist"></canvas>
@@ -177,14 +163,14 @@
                   <div class="card-title">Real Sensor Drift Before Failure</div>
                   <div class="card-desc">Median + 10th–90th percentile across 100 run-to-failure training engines</div>
                 </div>
-                <div class="seg-group" id="ovDriftSelector">
-                  <button class="seg-btn active" data-sensor="s4">s4</button>
-                  <button class="seg-btn" data-sensor="s11">s11</button>
-                  <button class="seg-btn" data-sensor="s9">s9</button>
-                  <button class="seg-btn" data-sensor="s12">s12</button>
-                  <button class="seg-btn" data-sensor="s7">s7</button>
-                  <button class="seg-btn" data-sensor="s15">s15</button>
-                </div>
+                <select class="select select-sm" id="ovDriftSelector" aria-label="Sensor">
+                  <option value="s4" selected>s4 · LPT Outlet Temp</option>
+                  <option value="s11">s11 · HPC Static Press</option>
+                  <option value="s9">s9 · Physical Core Speed</option>
+                  <option value="s12">s12 · Fuel Flow Ratio</option>
+                  <option value="s7">s7 · HPC Outlet Press</option>
+                  <option value="s15">s15 · Bypass Ratio</option>
+                </select>
               </div>
               <div class="chart-box">
                 <canvas id="ovDriftChart"></canvas>
@@ -195,9 +181,8 @@
               <div class="card-head">
                 <div>
                   <div class="card-title">Fleet Health Breakdown</div>
-                  <div class="card-desc">Classified from True RUL using your live Critical / Warning thresholds</div>
+                  <div class="card-desc">Classified from True RUL using live Critical / Warning thresholds</div>
                 </div>
-                <button class="btn btn-sm btn-ghost" data-goto="engines">Adjust Thresholds</button>
               </div>
               <div class="chart-box">
                 <canvas id="ovHealthDoughnut"></canvas>
@@ -210,7 +195,7 @@
         <section class="view-panel" id="view-simulator">
           <div class="hint-note">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            This simulator runs <strong>real Ridge Regression coefficients</strong> trained on all 20,631 rows of <code>train_FD001.txt</code> (verified test RMSE: <span id="simModelRmse" class="mono">21.69</span> cycles). Adjust any sensor slider or type exact numbers to forecast RUL live.
+            Live Ridge Regression forecast from FD001 training data (test RMSE: <span id="simModelRmse" class="mono">21.69</span> cycles).
           </div>
 
           <div class="sim-layout">
@@ -220,11 +205,14 @@
                   <div class="card-title">Sensor Telemetry Controls (14 Useful Sensors)</div>
                   <div class="card-desc">6 constant FD001 sensors (s1, s5, s10, s16, s18, s19) are excluded</div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                  <select class="select" id="simEnginePicker" aria-label="Load test engine"></select>
-                  <button class="btn btn-sm btn-ghost" id="simPresetHealthy">Healthy</button>
-                  <button class="btn btn-sm btn-ghost" id="simPresetWarning">Warning</button>
-                  <button class="btn btn-sm btn-danger" id="simPresetCritical">Critical</button>
+                <div class="head-controls">
+                  <select class="select select-sm" id="simEnginePicker" aria-label="Load test engine"></select>
+                  <select class="select select-sm" id="simPresetSelect" aria-label="Load health preset">
+                    <option value="">Preset…</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="warning">Warning</option>
+                    <option value="critical">Critical</option>
+                  </select>
                 </div>
               </div>
               <div class="slider-grid" id="simSliders"></div>
@@ -242,8 +230,8 @@
 
                 <div class="gauge-wrap">
                   <svg class="gauge-svg" viewBox="0 0 220 220">
-                    <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="16" stroke-dasharray="414.7 552.9" stroke-linecap="round" transform="rotate(135 110 110)" />
-                    <circle id="simGaugeArc" cx="110" cy="110" r="88" fill="none" stroke="#10b981" stroke-width="16" stroke-dasharray="300 552.9" stroke-linecap="round" transform="rotate(135 110 110)" style="transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;" />
+                    <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16" stroke-dasharray="414.7 552.9" stroke-linecap="round" transform="rotate(135 110 110)" />
+                    <circle id="simGaugeArc" cx="110" cy="110" r="88" fill="none" stroke="#f5f5f7" stroke-width="16" stroke-dasharray="300 552.9" stroke-linecap="round" transform="rotate(135 110 110)" style="transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;" />
                     <text x="110" y="108" text-anchor="middle" class="gauge-val" id="simGaugeVal">98</text>
                     <text x="110" y="132" text-anchor="middle" class="gauge-sub">Cycles Left</text>
                   </svg>
@@ -291,12 +279,12 @@
                   <div class="card-title">Model Benchmark Comparison</div>
                   <div class="card-desc">Lower is better for RMSE / MAE · Higher is better for R² / Within ±20%</div>
                 </div>
-                <div class="seg-group" id="regMetricToggle">
-                  <button class="seg-btn active" data-metric="RMSE">RMSE</button>
-                  <button class="seg-btn" data-metric="MAE">MAE</button>
-                  <button class="seg-btn" data-metric="R2">R²</button>
-                  <button class="seg-btn" data-metric="within20_pct">±20%</button>
-                </div>
+                <select class="select select-sm" id="regMetricToggle" aria-label="Metric">
+                  <option value="RMSE" selected>RMSE</option>
+                  <option value="MAE">MAE</option>
+                  <option value="R2">R²</option>
+                  <option value="within20_pct">Within ±20%</option>
+                </select>
               </div>
               <div class="chart-box tall">
                 <canvas id="regBarChart"></canvas>
@@ -325,8 +313,13 @@
                 </div>
               </div>
               <div class="toolbar-right">
-                <button class="btn btn-sm btn-primary" id="btnAddReg">+ Add Model</button>
-                <button class="btn btn-sm btn-ghost" id="btnExportRegCsv">Export CSV</button>
+                <details class="more-menu">
+                  <summary class="btn btn-sm btn-ghost">Actions</summary>
+                  <div class="more-menu-body">
+                    <button class="btn btn-sm btn-ghost" id="btnAddReg">+ Add Model</button>
+                    <button class="btn btn-sm btn-ghost" id="btnExportRegCsv">Export CSV</button>
+                  </div>
+                </details>
               </div>
             </div>
             <div class="table-wrap">
@@ -361,13 +354,13 @@
                   <div class="card-title">Binary Failure-Within-30-Cycles Comparison</div>
                   <div class="card-desc">25 of 100 test engines fail within 30 cycles · Recall &amp; F1 matter most</div>
                 </div>
-                <div class="seg-group" id="clsMetricToggle">
-                  <button class="seg-btn active" data-metric="F1">F1</button>
-                  <button class="seg-btn" data-metric="ROC_AUC">ROC-AUC</button>
-                  <button class="seg-btn" data-metric="Recall">Recall</button>
-                  <button class="seg-btn" data-metric="Precision">Precision</button>
-                  <button class="seg-btn" data-metric="Accuracy">Accuracy</button>
-                </div>
+                <select class="select select-sm" id="clsMetricToggle" aria-label="Metric">
+                  <option value="F1" selected>F1</option>
+                  <option value="ROC_AUC">ROC-AUC</option>
+                  <option value="Recall">Recall</option>
+                  <option value="Precision">Precision</option>
+                  <option value="Accuracy">Accuracy</option>
+                </select>
               </div>
               <div class="chart-box tall">
                 <canvas id="clsBarChart"></canvas>
@@ -395,8 +388,13 @@
                   <div class="card-desc">Click any value to edit live</div>
                 </div>
                 <div class="toolbar-right">
-                  <button class="btn btn-sm btn-primary" id="btnAddCls">+ Add Model</button>
-                  <button class="btn btn-sm btn-ghost" id="btnExportClsCsv">Export CSV</button>
+                  <details class="more-menu">
+                    <summary class="btn btn-sm btn-ghost">Actions</summary>
+                    <div class="more-menu-body">
+                      <button class="btn btn-sm btn-ghost" id="btnAddCls">+ Add Model</button>
+                      <button class="btn btn-sm btn-ghost" id="btnExportClsCsv">Export CSV</button>
+                    </div>
+                  </details>
                 </div>
               </div>
               <div class="table-wrap">
@@ -461,9 +459,6 @@
               <input type="number" id="thrTolerance" class="input input-sm input-mono" min="1" max="60" value="20" />
               <span>cycles</span>
             </div>
-            <span style="margin-left:auto; font-size:0.74rem; color:var(--text-muted);">
-              Editing thresholds updates KPIs, badges &amp; charts everywhere
-            </span>
           </div>
 
           <div class="kpi-grid" id="engKpis"></div>
@@ -501,8 +496,13 @@
                 </select>
               </div>
               <div class="toolbar-right">
-                <button class="btn btn-sm btn-primary" id="btnAddEngine">+ Add Engine</button>
-                <button class="btn btn-sm btn-ghost" id="btnExportEngCsv">Export CSV</button>
+                <details class="more-menu">
+                  <summary class="btn btn-sm btn-ghost">Actions</summary>
+                  <div class="more-menu-body">
+                    <button class="btn btn-sm btn-ghost" id="btnAddEngine">+ Add Engine</button>
+                    <button class="btn btn-sm btn-ghost" id="btnExportEngCsv">Export CSV</button>
+                  </div>
+                </details>
               </div>
             </div>
             <div class="table-wrap table-scroll">
@@ -537,7 +537,6 @@
                   <div class="card-title">Real 2D PCA Projection (100 Test Engines)</div>
                   <div class="card-desc">Computed directly from standardized FD001 sensor readings · colored by live Health State</div>
                 </div>
-                <span class="badge badge-violet">No synthetic points</span>
               </div>
               <div class="chart-box tall">
                 <canvas id="pcaScatterChart"></canvas>
@@ -548,7 +547,7 @@
               <div class="card-head">
                 <div>
                   <div class="card-title">Sensor Correlation with RUL (|r|)</div>
-                  <div class="card-desc">Pearson correlation across 20,631 training cycles (red = rises before failure, green = drops)</div>
+                  <div class="card-desc">Pearson correlation across 20,631 training cycles (white = rises before failure, grey = drops)</div>
                 </div>
               </div>
               <div class="chart-box tall">
@@ -564,14 +563,14 @@
                   <div class="card-title">Degradation Trajectory (Cycles Before Failure)</div>
                   <div class="card-desc">Median line with p10–p90 spread across all 100 training engines</div>
                 </div>
-                <div class="seg-group" id="pcaDriftSelector">
-                  <button class="seg-btn active" data-sensor="s11">s11</button>
-                  <button class="seg-btn" data-sensor="s4">s4</button>
-                  <button class="seg-btn" data-sensor="s9">s9</button>
-                  <button class="seg-btn" data-sensor="s12">s12</button>
-                  <button class="seg-btn" data-sensor="s7">s7</button>
-                  <button class="seg-btn" data-sensor="s15">s15</button>
-                </div>
+                <select class="select select-sm" id="pcaDriftSelector" aria-label="Sensor">
+                  <option value="s11" selected>s11 · Pressure</option>
+                  <option value="s4">s4 · LPT temp</option>
+                  <option value="s9">s9 · Core speed</option>
+                  <option value="s12">s12 · Bypass ratio</option>
+                  <option value="s7">s7 · HPC pressure</option>
+                  <option value="s15">s15 · Bypass ratio</option>
+                </select>
               </div>
               <div class="chart-box">
                 <canvas id="pcaDriftChart"></canvas>

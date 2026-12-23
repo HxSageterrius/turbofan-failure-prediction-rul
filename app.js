@@ -23,8 +23,11 @@
 
   const COLORS = {
     white: "#f5f5f7",
+    whiteSoft: "rgba(255, 255, 255, 0.45)",
+    whiteSoft2: "rgba(255, 255, 255, 0.18)",
     grey: "#8e8e8e",
     greySoft: "rgba(142, 142, 142, 0.22)",
+    greySoft2: "rgba(142, 142, 142, 0.40)",
     dark: "#0a0a0a",
     dim: "#636366"
   };
@@ -313,8 +316,6 @@
     `;
 
     document.getElementById("ovTolLabel").textContent = state.thresholds.toleranceCycles;
-    document.getElementById("ovScatterBadge").textContent = `${es.n} Engines`;
-    document.getElementById("ovResBadge").textContent = `MAE ${es.mae.toFixed(1)}`;
 
     // Scatter: True vs Pred with ±tolerance band
     const tol = state.thresholds.toleranceCycles;
@@ -455,21 +456,43 @@
         ],
         datasets: [{
           data: [es.crit, es.warn, es.healthy],
-          backgroundColor: [COLORS.white, COLORS.greySoft, COLORS.greySoft2],
-          borderColor: "#0a0a0a",
-          borderWidth: 4,
-          hoverOffset: 8
+          backgroundColor: [COLORS.white, "#a1a1a6", "#525255"],
+          borderColor: "rgba(10, 10, 10, 0.45)",
+          borderWidth: 1,
+          hoverOffset: 5
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "70%",
+        cutout: "68%",
+        layout: { padding: { bottom: 6 } },
         plugins: {
-          legend: { position: "bottom", labels: { padding: 16, boxWidth: 14, font: { size: 12, weight: 500 } } }
+          legend: {
+            position: "bottom",
+            labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, padding: 16, font: { size: 11, weight: 500 } }
+          }
         },
-        animation: { animateScale: true, animateRotate: true }
-      }
+        animation: { duration: 350 }
+      },
+      plugins: [{
+        id: "doughnutCenter",
+        afterDraw(chart) {
+          const { ctx, chartArea } = chart;
+          const cx = (chartArea.left + chartArea.right) / 2;
+          const cy = (chartArea.top + chartArea.bottom) / 2 - 8;
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = COLORS.white;
+          ctx.font = "700 26px Inter, system-ui, sans-serif";
+          ctx.fillText(String(es.n), cx, cy - 8);
+          ctx.fillStyle = COLORS.dim;
+          ctx.font = "600 10px Inter, system-ui, sans-serif";
+          ctx.fillText("ENGINES", cx, cy + 16);
+          ctx.restore();
+        }
+      }]
     });
   }
 
@@ -662,8 +685,7 @@
     badge.textContent = h.label;
 
     document.getElementById("simFailProb").textContent = `${Math.round(res.failProb * 100)}%`;
-    document.getElementById("simFailProb").style.color =
-      res.failProb > 0.6 ? COLORS.grey : res.failProb > 0.3 ? COLORS.grey : COLORS.grey;
+    document.getElementById("simFailProb").style.color = COLORS.grey;
     document.getElementById("simTrueCompare").textContent = simTrueRul !== null ? `${simTrueRul} cyc` : "—";
     document.getElementById("simPcaPos").textContent = `${res.pc1.toFixed(1)}, ${res.pc2.toFixed(1)}`;
 
@@ -1152,7 +1174,7 @@
 
       const tdErr = document.createElement("td");
       tdErr.className = "num mono";
-      tdErr.style.color = err > tol ? COLORS.grey : err < -tol ? COLORS.grey : "var(--text-secondary)";
+      tdErr.style.color = Math.abs(err) > tol ? COLORS.white : "var(--text-secondary)";
       tdErr.textContent = `${err >= 0 ? "+" : ""}${err.toFixed(1)}`;
       tr.appendChild(tdErr);
 
@@ -1222,9 +1244,9 @@
       type: "scatter",
       data: {
         datasets: [
-          { label: `Critical (≤${state.thresholds.criticalMax})`, data: groups.critical, backgroundColor: COLORS.grey, pointRadius: 5.5 },
-          { label: `Warning (≤${state.thresholds.warningMax})`, data: groups.warning, backgroundColor: COLORS.grey, pointRadius: 5.5 },
-          { label: `Healthy (>${state.thresholds.warningMax})`, data: groups.healthy, backgroundColor: COLORS.grey, pointRadius: 5 },
+          { label: `Critical (≤${state.thresholds.criticalMax})`, data: groups.critical, backgroundColor: COLORS.white, borderColor: COLORS.white, pointRadius: 5.5 },
+          { label: `Warning (≤${state.thresholds.warningMax})`, data: groups.warning, backgroundColor: COLORS.grey, borderColor: COLORS.grey, pointRadius: 5.5 },
+          { label: `Healthy (>${state.thresholds.warningMax})`, data: groups.healthy, backgroundColor: COLORS.dim, borderColor: COLORS.dim, pointRadius: 5 },
           {
             label: "Simulator Point",
             data: [{ x: Number(simRes.pc1.toFixed(2)), y: Number(simRes.pc2.toFixed(2)), unit: "SIM", trueRul: simTrueRul }],
@@ -1273,7 +1295,7 @@
         datasets: [{
           label: "Pearson |r| with RUL",
           data: DEFAULT.sensors.map((s) => s.absR),
-          backgroundColor: DEFAULT.sensors.map((s) => (s.r < 0 ? "rgba(244, 63, 94, 0.78)" : "rgba(16, 185, 129, 0.78)")),
+          backgroundColor: DEFAULT.sensors.map((s) => (s.r < 0 ? COLORS.white : COLORS.grey)),
           borderRadius: 5
         }]
       },
@@ -1307,7 +1329,7 @@
           <td class="mono" style="color:var(--cyan); font-weight:600;">${s.sensor}</td>
           <td style="color:var(--text-secondary)">${s.desc}</td>
           <td class="num mono">${s.mean.toFixed(2)}</td>
-          <td class="num mono" style="color:${s.r < 0 ? COLORS.grey : COLORS.grey}">${s.r >= 0 ? "+" : ""}${s.r.toFixed(3)}</td>
+          <td class="num mono" style="color:${s.r < 0 ? COLORS.white : COLORS.grey}">${s.r >= 0 ? "+" : ""}${s.r.toFixed(3)}</td>
         </tr>
       `).join("");
   }
@@ -1379,40 +1401,22 @@
     document.getElementById("sidebar").classList.toggle("open");
   });
 
-  // Drift selectors
-  document.querySelectorAll("#ovDriftSelector .seg-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#ovDriftSelector .seg-btn").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      ovDriftSensor = b.dataset.sensor;
-      renderDriftChart("ovDriftChart", ovDriftSensor);
-    });
+  // Compact selectors
+  document.getElementById("ovDriftSelector").addEventListener("change", (e) => {
+    ovDriftSensor = e.target.value;
+    renderDriftChart("ovDriftChart", ovDriftSensor);
   });
-  document.querySelectorAll("#pcaDriftSelector .seg-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#pcaDriftSelector .seg-btn").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      pcaDriftSensor = b.dataset.sensor;
-      renderDriftChart("pcaDriftChart", pcaDriftSensor);
-    });
+  document.getElementById("pcaDriftSelector").addEventListener("change", (e) => {
+    pcaDriftSensor = e.target.value;
+    renderDriftChart("pcaDriftChart", pcaDriftSensor);
   });
-
-  // Metric toggles
-  document.querySelectorAll("#regMetricToggle .seg-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#regMetricToggle .seg-btn").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      regMetric = b.dataset.metric;
-      renderRegression();
-    });
+  document.getElementById("regMetricToggle").addEventListener("change", (e) => {
+    regMetric = e.target.value;
+    renderRegression();
   });
-  document.querySelectorAll("#clsMetricToggle .seg-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#clsMetricToggle .seg-btn").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      clsMetric = b.dataset.metric;
-      renderClassification();
-    });
+  document.getElementById("clsMetricToggle").addEventListener("change", (e) => {
+    clsMetric = e.target.value;
+    renderClassification();
   });
 
   // Threshold inputs
@@ -1436,9 +1440,10 @@
 
   // Simulator controls
   document.getElementById("simEnginePicker").addEventListener("change", (e) => loadEngineIntoSimulator(e.target.value, true));
-  document.getElementById("simPresetHealthy").addEventListener("click", () => loadPreset("healthy"));
-  document.getElementById("simPresetWarning").addEventListener("click", () => loadPreset("warning"));
-  document.getElementById("simPresetCritical").addEventListener("click", () => loadPreset("critical"));
+  document.getElementById("simPresetSelect").addEventListener("change", (e) => {
+    if (e.target.value) loadPreset(e.target.value);
+    e.target.value = "";
+  });
 
   // Drawer buttons
   document.getElementById("drawerClose").addEventListener("click", closeDrawer);
