@@ -4,6 +4,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-orange) ![Dataset](https://img.shields.io/badge/Dataset-NASA%20C--MAPSS%20FD001-green)
 
+> 🚀 **Live demo:** [hxsageterrius.github.io/turbofan-failure-prediction-rul](https://hxsageterrius.github.io/turbofan-failure-prediction-rul/) — interactive frontend, every chart from the real model results.
+>
 > 100 jet engines run until they break. 100 more stop early. Guess how many cycles each one has left.
 > Predictive maintenance is where ML saves real money: fix the engine *before* it fails, not after.
 
@@ -101,11 +103,14 @@ jupyter notebook Predict_Failure_All_ML_Methods.ipynb
 | `build_all_methods.py` | Regenerates every table, figure and metric |
 | `build_project.py` | Regenerates v1 figures/metrics |
 | `results/` | Comparison CSVs, metrics JSON, per-engine predictions |
+| `figures/` | All charts used in this README and the frontend |
 | `data/` | NASA FD001 train/test/RUL files |
+| `index.html` · `app.js` · `styles.css` · `data.js` | Live frontend (GitHub Pages, served from repo root) |
+| `docs/` | Project documentation page |
 
 ## Honest limits & next steps
 
-- One newest reading can't see the *trend* — the worst misses are engines that still look healthy near failure. Next: rolling window features (mean/slope) or an LSTM/1D-CNN on recent cycles.
+- One newest reading can't see the *trend* — the worst misses are engines that still look healthy near failure. Rolling window features (10-cycle mean/std/slope) were tested and scored worse (Random Forest RMSE 20.71 vs 18.26 baseline; NASA PHM score 1,946 vs 962), so the next step is a trained sequence model (LSTM/1D-CNN) on recent cycles, not hand-rolled windows.
 - The 125 clip under-predicts healthy engines by design, in exchange for accuracy near failure.
 - RMSE treats early/late errors equally; NASA's asymmetric PHM score punishes late predictions harder — the right metric for real maintenance decisions.
 
@@ -113,10 +118,11 @@ jupyter notebook Predict_Failure_All_ML_Methods.ipynb
 
 NASA Prognostics Center of Excellence, **C-MAPSS Turbofan Engine Degradation Simulation Data Set (FD001)**.
 Saxena, A., Goebel, K., Simon, D. & Eklund, N. (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation.* PHM08.
-Files via the GitHub mirror [NicolasDeHorta/CMAPSSData](https://github.com/NicolasDeHorta/CMAPSSData) (NASA PCoE distribution). U.S. government work — cite NASA Ames PCoE.
+Official source: [NASA Ames Prognostics Center of Excellence — datasets](https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/). Files here via the GitHub mirror [NicolasDeHorta/CMAPSSData](https://github.com/NicolasDeHorta/CMAPSSData) (NASA PCoE distribution). U.S. government work — cite NASA Ames PCoE.
 
 ## Author
 
 **Hafiz Muhammad Hamza Khalid** — BSCS, Lahore Garrison University · [@HxSageterrius](https://github.com/HxSageterrius)
 
 Code: MIT License (see `LICENSE`). Dataset: NASA PCoE, cite as above.
+
