@@ -1,497 +1,644 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Predict Failure — Turbofan RUL · All Models</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#0b0f14; --bg2:#0e141c; --card:#121a24; --card2:#16202d;
-  --line:#1f2b3a; --line2:#2a3a4d;
-  --txt:#e8eef5; --mut:#8fa3b8; --dim:#5f738a;
-  --acc:#ff7a1a; --acc2:#ffa04d; --navy:#3d639b; --navy2:#2c4a73; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
-  --radius:14px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#16283d 0%,var(--bg) 55%);color:var(--txt);
-  font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 40px}
-header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
-h1 .amber{color:var(--acc)}
-.sub{color:var(--mut);margin-top:4px;font-size:13px}
-.sub b{color:var(--txt);font-weight:600}
-.live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);background:var(--card);
-  border:1px solid var(--line);border-radius:999px;padding:7px 12px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 0 rgba(251,191,36,.5);animation:pulse 2s infinite}
-.dot.on{background:var(--good);animation:none}
-@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
-.grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
-.card h2 small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:500}
-.presets{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.presets button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);color:var(--txt);
-  border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;font-size:13px;text-align:left;transition:border-color .15s,background .15s,transform .1s}
-.presets button:hover{border-color:var(--line2);transform:translateY(-1px)}
-.presets button.active{border-color:var(--acc);background:rgba(255,122,26,.08)}
-.presets .true{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);white-space:nowrap}
-.sensor{display:grid;grid-template-columns:34px 1fr 62px;align-items:center;gap:8px;padding:3px 0}
-.sensor label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
-.sensor output{font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;color:var(--txt)}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:var(--line2);outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14;box-shadow:0 1px 5px rgba(0,0,0,.5);transition:transform .1s}
-input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14}
-input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.check{width:100%;margin-top:14px;background:linear-gradient(180deg,var(--acc2),var(--acc));color:#241300;border:0;border-radius:10px;
-  padding:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:filter .15s,transform .1s}
-.check:hover{filter:brightness(1.07)} .check:active{transform:scale(.99)}
-.check:disabled{opacity:.6;cursor:wait}
-.imp{display:grid;grid-template-columns:34px 1fr 44px;gap:8px;align-items:center;font-size:11px;color:var(--mut);padding:2px 0}
-.imp .bar{height:5px;background:var(--bg2);border-radius:99px;overflow:hidden}
-.imp .bar>div{height:100%;background:linear-gradient(90deg,#e65100,var(--acc));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
-@media(max-width:560px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.gaugeWrap{position:relative;width:190px;height:190px}
-.gaugeWrap svg{transform:rotate(-90deg)}
-.gaugeCenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gaugeCenter .num{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.gaugeCenter .cap{font-size:10px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
-.gaugeCenter .model{font-size:11px;color:var(--acc);font-weight:600;margin-top:2px}
-.verdict{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.02em}
-.v-Critical{background:rgba(248,113,113,.15);color:var(--bad);border:1px solid rgba(248,113,113,.4)}
-.v-Warning{background:rgba(251,191,36,.13);color:var(--warn);border:1px solid rgba(251,191,36,.4)}
-.v-Healthy{background:rgba(52,211,153,.13);color:var(--good);border:1px solid rgba(52,211,153,.4)}
-.action{color:var(--txt);font-size:15px;font-weight:600;margin:10px 0 14px}
-.chips{display:flex;gap:10px;flex-wrap:wrap}
-.chip{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:118px}
-.chip b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-.chip span{font-size:10px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-.spread{margin-top:16px}
-.spread .track{position:relative;height:8px;background:var(--bg2);border-radius:99px;margin:14px 4px 6px}
-.spread .band{position:absolute;top:0;height:100%;background:rgba(255,122,26,.35);border-radius:99px;transition:left .7s cubic-bezier(.2,.8,.2,1),width .7s cubic-bezier(.2,.8,.2,1)}
-.spread .pt{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid #0b0f14;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.2,.8,.2,1)}
-.spread .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-family:'JetBrains Mono',monospace}
-.tblwrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
-thead th{position:sticky;top:0;background:var(--card);color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
-  text-align:right;padding:8px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
-thead th:first-child{text-align:left}
-tbody td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody td:first-child{text-align:left;font-weight:500}
-tbody tr{transition:background .12s}
-tbody tr:hover{background:rgba(255,255,255,.03)}
-tr.best td{background:rgba(255,122,26,.07)}
-tr.best td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
-.pred{color:var(--acc2);font-weight:700}
-.tag{font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;vertical-align:1px}
-.t-best{background:var(--acc);color:#241300}
-.t-fail{background:rgba(248,113,113,.15);color:var(--bad)}
-.t-ok{background:rgba(52,211,153,.13);color:var(--good)}
-.t-Critical{background:rgba(248,113,113,.15);color:var(--bad)}
-.t-Warning{background:rgba(251,191,36,.13);color:var(--warn)}
-.t-Healthy{background:rgba(52,211,153,.13);color:var(--good)}
-.pbar{display:inline-block;vertical-align:middle;width:64px;height:5px;background:var(--bg2);border-radius:99px;margin-left:8px;overflow:hidden}
-.pbar>div{height:100%;background:var(--bad);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.stack{display:flex;flex-direction:column;gap:14px}
-.note{margin-top:12px;font-size:12px;color:var(--warn);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:9px 12px;display:none}
-footer{color:var(--dim);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}
-footer a{color:var(--mut)}
-.fade{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.chart{position:relative}
-.crow{display:grid;grid-template-columns:150px 1fr 118px;gap:10px;align-items:center;padding:4px 6px;border-radius:8px;transition:background .12s}
-.crow:hover{background:rgba(255,255,255,.03)}
-.crow.best{background:rgba(255,122,26,.07);box-shadow:inset 3px 0 0 var(--acc)}
-.cname{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctrack{position:relative;height:16px;background:var(--bg2);border-radius:5px}
-.cbar{position:absolute;left:0;top:2px;height:12px;border-radius:4px;background:linear-gradient(90deg,var(--navy2),var(--navy));transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.cbar.best{background:linear-gradient(90deg,#e65100,var(--acc2))}
-.cbar.fail{background:linear-gradient(90deg,#b91c1c,var(--bad))}
-.cbar.ok{background:linear-gradient(90deg,#047857,var(--good))}
-.cval{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);text-align:right;white-space:nowrap}
-.cval b{color:var(--txt);font-size:12px}
-.thresh{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed rgba(248,113,113,.55)}
-.thresh.warn{border-left-color:rgba(251,191,36,.55)}
-.axis{display:grid;grid-template-columns:150px 1fr 118px;gap:10px;padding:2px 6px 8px}
-.axis .scale{position:relative;height:14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim)}
-.axis .scale span{position:absolute;transform:translateX(-50%)}
-.stackbar{display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--bg2)}
-.stackbar>div{transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.seg-c{background:#ef4444}.seg-w{background:#f59e0b}.seg-h{background:#22c55e}
-.legend{display:flex;gap:14px;font-size:11px;color:var(--mut);margin:2px 6px 10px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.svgwrap{width:100%}
-.svgwrap svg{width:100%;height:auto;display:block}
-.code{background:#0a0e13;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}
-.code pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.75;color:#c9d6e3}
-.code .k{color:#ff7a1a}.code .s{color:#7ee2a8}.code .n{color:#fbbf24}.code .c{color:#5f738a}
-.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.codehead span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
-.chartnote{font-size:12px;color:var(--mut);margin-top:8px}
-.chartnote b{color:var(--txt)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:sticky;top:0;z-index:20;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);padding:10px 0}
-.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:all .15s}
-.tabs button:hover{color:var(--txt);border-color:var(--line2)}
-.tabs button.on{background:var(--acc);color:#241300;border-color:var(--acc)}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.controls label{font-size:11px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;font-weight:600}
-select{background:var(--bg2);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}
-select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.cat{display:none}.cat.on{display:flex;flex-direction:column;gap:14px;animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both}
-.subcat{display:none}.subcat.on{display:block}
-@media(max-width:640px){.crow,.axis{grid-template-columns:104px 1fr 86px}.cname{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="symbol.svg" />
+  <title>TurboGuard AI — NASA C-MAPSS FD001 Interactive ML Dashboard</title>
+  <meta name="description" content="Premium interactive predictive maintenance dashboard for NASA C-MAPSS FD001 Turbofan Remaining Useful Life (RUL) prediction with live inline editing and charts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Predict Failure <span class="amber">before the engine dies</span></h1>
-      <div class="sub">NASA C-MAPSS FD001 · <b>31 trained models</b> checked live · best of each family highlighted</div>
-    </div>
-    <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting to model API…</span></div>
-  </header>
+  <div class="ambient-bg"></div>
 
-  <div class="grid">
-    <div class="stack">
-      <section class="card">
-        <h2>Engine sensors <small>· presets are real test engines</small></h2>
-        <div class="presets" id="presets"></div>
-        <div id="sliders"></div>
-        <button class="check" id="predictBtn">Check all 31 models</button>
-        <div class="note" id="err"></div>
-      </section>
-      <section class="card">
-        <h2>Sensor importance <small>· Random Forest</small></h2>
-        <div id="importance"></div>
-      </section>
-    </div>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="26" stroke="#000000" stroke-opacity="0.25" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="26" stroke="#000000" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="122.5 163.4" transform="rotate(135 32 32)"/>
+            <circle cx="50.4" cy="50.4" r="2.7" fill="#000000"/>
+            <g fill="#000000">
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z"/>
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z" transform="rotate(60 32 32)"/>
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z" transform="rotate(120 32 32)"/>
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z" transform="rotate(180 32 32)"/>
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z" transform="rotate(240 32 32)"/>
+              <path d="M32 26 C35 17 42 13 48 15 C46 21 40 25 34 28 Z" transform="rotate(300 32 32)"/>
+            </g>
+            <circle cx="32" cy="32" r="6" fill="#000000"/>
+            <circle cx="32" cy="32" r="2.2" fill="#8e8e8e"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>TurboGuard AI</strong>
+          <span>FD001 · Project 05</span>
+        </div>
+      </div>
 
-    <div>
-      <nav class="tabs" id="tabs">
-        <button data-cat="overview" class="on">Overview</button>
-        <button data-cat="models">Model Charts</button>
-        <button data-cat="analytics">Analytics</button>
-        <button data-cat="code">Code &amp; Method</button>
-      </nav>
-      <div class="cat on" id="cat-overview">
-      <section class="card">
-        <div class="hero">
-          <div class="gaugeWrap">
-            <svg width="190" height="190" viewBox="0 0 190 190">
-              <circle cx="95" cy="95" r="82" fill="none" stroke="#1f2b3a" stroke-width="12"/>
-              <circle id="gaugeArc" cx="95" cy="95" r="82" fill="none" stroke="#ff7a1a" stroke-width="12"
-                stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"
-                style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1), stroke .4s"/>
-            </svg>
-            <div class="gaugeCenter">
-              <div class="num" id="rulNum">—</div>
-              <div class="cap">cycles left</div>
-              <div class="model" id="rulModel">Bagging</div>
-            </div>
+      <div class="nav-label">Workspace</div>
+      <ul class="nav-list" id="navList">
+        <li>
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Overview
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="simulator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/><path d="M12 7v1"/><path d="M7 12h1"/><path d="M16 12h1"/></svg>
+            Live Simulator
+            <span class="nav-pill">LIVE</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="regression">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            Regression
+            <span class="nav-pill" id="navRegCount">14</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="classification">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Classification
+            <span class="nav-pill" id="navClsCount">12</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="engines">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>
+            Engine Explorer
+            <span class="nav-pill" id="navEngCount">100</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" data-view="pca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="15" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="17" cy="13" r="2"/><circle cx="10" cy="17" r="1.5"/><circle cx="16" cy="7" r="1.5"/><path d="M3 3v18h18"/></svg>
+            PCA &amp; Sensors
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-dot" id="stateDot"></span>
+          <span id="stateText">Default Dataset</span>
+        </div>
+        <details class="sidebar-tools">
+          <summary>Data tools</summary>
+          <div class="status-meta" id="stateMeta">Auto-saved to browser storage</div>
+          <div class="sidebar-actions">
+            <button class="btn btn-sm btn-ghost" id="btnExportJson" title="Export full edited JSON state">Export</button>
+            <label class="btn btn-sm btn-ghost" style="cursor:pointer" title="Import JSON state">
+              Import
+              <input type="file" id="inputImportJson" accept=".json" hidden />
+            </label>
           </div>
+          <button class="btn btn-sm btn-danger" id="btnResetAll" style="width:100%">Reset All</button>
+          <div class="sidebar-meta">
+            Hafiz Muhammad Hamza Khalid<br />FA-2023-BSCS-283 · 19 Dec 2026
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
           <div>
-            <span class="verdict" id="verdict" style="display:none"></span>
-            <div class="action" id="action">Pick a preset or move a slider.</div>
-            <div class="chips">
-              <div class="chip"><b id="failOut">—</b><span>fail ≤30 cycles</span></div>
-              <div class="chip"><b id="healthOut">—</b><span>health state</span></div>
-              <div class="chip"><b id="spreadOut">—</b><span>14 regressors min–max</span></div>
-            </div>
-            <div class="spread">
-              <div class="track"><div class="band" id="spreadBand"></div><div class="pt" id="spreadPt"></div></div>
-              <div class="lbl"><span>0</span><span>regressor spread · headline dot</span><span>125+</span></div>
-            </div>
+            <div class="page-title" id="topbarTitle">Overview</div>
+            <div class="page-sub" id="topbarSub">NASA C-MAPSS FD001 · Remaining Useful Life Forecasting</div>
           </div>
         </div>
-      </section>
+      </header>
 
-      </div>
-      <div class="cat" id="cat-models">
-      <div class="controls">
-        <label for="familySel">Family</label>
-        <select id="familySel">
-          <option value="all">All three families</option>
-          <option value="reg">Regression — cycles left</option>
-          <option value="clf">Fail within 30 cycles</option>
-          <option value="mc">Health state</option>
-        </select>
-        <label for="metricSel">Regression bars by</label>
-        <select id="metricSel">
-          <option value="prediction">Predicted cycles</option>
-          <option value="rmse">RMSE (lower = better)</option>
-          <option value="mae">MAE (lower = better)</option>
-          <option value="r2">R² (higher = better)</option>
-          <option value="within20_pct">Within ±20 %</option>
-        </select>
-      </div>
-      <section class="card subcat on" id="sub-reg">
-        <h2>Regression — cycles left <small>· 14 models, ranked by test RMSE · bars = predicted cycles</small></h2>
-        <div class="axis"><span></span><div class="scale"><span style="left:0%">0</span><span style="left:24%">30 fail</span><span style="left:40%">50 warn</span><span style="left:100%">125</span></div><span></span></div>
-        <div class="chart" id="regChart"></div>
-      </section>
+      <main class="content">
+        <!-- ===================== VIEW 1: OVERVIEW ===================== -->
+        <section class="view-panel active" id="view-overview">
+          <div class="hero-banner">
+            <div>
+              <div class="hero-kicker">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                NASA C-MAPSS FD001 · Predictive Maintenance
+              </div>
+              <h1>Predict Engine Failure<br />Before It Happens</h1>
+              <p>FD001 turbofan remaining useful life forecasting — 14 regression models, 12 classifiers, and 100 test engines, all editable and updating live.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="simulator">Open Simulator</button>
+            </div>
+          </div>
 
-      <section class="card subcat on" id="sub-clf">
-        <h2>Fail within 30 cycles? <small>· 12 classifiers, ranked by test F1 · dashed line = 50% call threshold</small></h2>
-        <div class="axis"><span></span><div class="scale"><span style="left:0%">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div><span></span></div>
-        <div class="chart" id="clfChart"></div>
-      </section>
+          <div class="kpi-grid kpi-grid-5" id="overviewKpis"></div>
 
-      <section class="card subcat on" id="sub-mc">
-        <h2>Health state <small>· 5 classifiers · stacked state probabilities</small></h2>
-        <div class="legend"><span><i class="seg-c"></i>Critical ≤20</span><span><i class="seg-w"></i>Warning 21–50</span><span><i class="seg-h"></i>Healthy &gt;50</span></div>
-        <div class="chart" id="mcChart"></div>
-      </section>
-      </div>
-      <div class="cat" id="cat-analytics">
-      <div class="controls">
-        <label for="chartSel">Chart</label>
-        <select id="chartSel">
-          <option value="all">All analytics</option>
-          <option value="pvt">Prediction vs truth</option>
-          <option value="drift">Sensor drift</option>
-          <option value="resid">Residuals</option>
-        </select>
-        <label for="engineSel">Highlight engine</label>
-        <select id="engineSel"></select>
-        <label for="sensorSel">Drift sensor</label>
-        <select id="sensorSel">
-          <option value="all">All three sensors</option>
-          <option value="s11">s11 · static pressure</option>
-          <option value="s4">s4 · LPT temp</option>
-          <option value="s9">s9 · core speed</option>
-        </select>
-      </div>
-      <section class="card subcat on" id="sub-pvt">
-        <h2>Prediction vs truth <small>· Bagging on all 100 test engines, sorted by true RUL · shaded = ±20 cycle tolerance</small></h2>
-        <div class="svgwrap" id="pvtChart"></div>
-        <div class="chartnote" id="pvtNote"></div>
-      </section>
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Predicted vs. True RUL (Unseen Engines)</div>
+                  <div class="card-desc">Ideal diagonal + live ±<span id="ovTolLabel">20</span>-cycle tolerance band · click any point to inspect</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="ovPredScatter"></canvas>
+              </div>
+            </div>
 
-      <section class="card subcat on" id="sub-drift">
-        <h2>Why it works — sensor drift <small>· median + IQR across 100 training engines, aligned to failure</small></h2>
-        <div class="svgwrap" id="driftChart"></div>
-        <div class="chartnote">Sensors drift steadily as engines wear — <b>s11</b> (static pressure) carries 61% of the Random Forest's importance, backed by s9 and s4. That drift is the signal every model above reads.</div>
-      </section>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Residual Error Distribution</div>
+                  <div class="card-desc">Predicted − True RUL (cycles). Negative = early warning, Positive = late.</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="ovResidualHist"></canvas>
+              </div>
+            </div>
+          </div>
 
-      <section class="card subcat on" id="sub-resid">
-        <h2>Residuals — where Bagging misses <small>· predicted − true, 100 engines</small></h2>
-        <div class="svgwrap" id="residChart"></div>
-        <div class="chartnote" id="residNote"></div>
-      </section>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Real Sensor Drift Before Failure</div>
+                  <div class="card-desc">Median + 10th–90th percentile across 100 run-to-failure training engines</div>
+                </div>
+                <select class="select select-sm" id="ovDriftSelector" aria-label="Sensor">
+                  <option value="s4" selected>s4 · LPT Outlet Temp</option>
+                  <option value="s11">s11 · HPC Static Press</option>
+                  <option value="s9">s9 · Physical Core Speed</option>
+                  <option value="s12">s12 · Fuel Flow Ratio</option>
+                  <option value="s7">s7 · HPC Outlet Press</option>
+                  <option value="s15">s15 · Bypass Ratio</option>
+                </select>
+              </div>
+              <div class="chart-box">
+                <canvas id="ovDriftChart"></canvas>
+              </div>
+            </div>
 
-      </div>
-      <div class="cat" id="cat-code">
-      <section class="card">
-        <div class="codehead"><h2 style="margin:0">The whole baseline in 6 lines</h2><span>turbofan.py</span></div>
-        <div class="code"><pre><span class="c"># RUL label: cycles left until failure, capped at 125</span>
-tr[<span class="s">"RUL"</span>] = (tr.groupby(<span class="s">"unit"</span>).cycle.transform(<span class="s">"max"</span>) - tr.cycle).clip(upper=<span class="n">125</span>)
-<span class="c"># keep only sensors that actually move</span>
-S = [c <span class="k">for</span> c <span class="k">in</span> cols[<span class="n">5</span>:] <span class="k">if</span> tr[c].std() &gt; <span class="n">1e-3</span>]
-<span class="c"># train the forest</span>
-rf = RandomForestRegressor(<span class="n">300</span>, min_samples_leaf=<span class="n">5</span>, random_state=<span class="n">0</span>).fit(tr[S], tr.RUL)
-<span class="c"># predict from each test engine's last reading</span>
-pred = rf.predict(te.groupby(<span class="s">"unit"</span>).last()[S])</pre></div>
-        <div class="chartnote">This exact baseline scores <b>RMSE 18.26</b> — the benchmark all 31 models above were measured against.</div>
-      </section>
-      <section class="card">
-        <h2>How the 31 models were built</h2>
-        <div class="chartnote" style="font-size:13px;line-height:1.8;color:var(--txt)">
-          <b>Target:</b> remaining useful life in flight cycles, clipped at 125 so the model focuses on the wear-out phase.<br>
-          <b>Features:</b> 14 sensors with real variance (s6 dropped in v2 — near-constant), taken from each engine's last reading.<br>
-          <b>Regression (14):</b> predict cycles left. Best: Bagging, RMSE 17.98.<br>
-          <b>Fail alert (12):</b> will it fail within 30 cycles? Best: Naive Bayes, F1 0.885, recall 0.92.<br>
-          <b>Health state (5):</b> Critical ≤20 · Warning 21–50 · Healthy &gt;50. Best: MLP, 89% accuracy.<br>
-          <b>Honest limit:</b> rolling-window features were tested and rejected (RMSE 20.71) — sequence models (LSTM) are the real next step.
-        </div>
-      </section>
-      </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Fleet Health Breakdown</div>
+                  <div class="card-desc">Classified from True RUL using live Critical / Warning thresholds</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="ovHealthDoughnut"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: LIVE SIMULATOR ===================== -->
+        <section class="view-panel" id="view-simulator">
+          <div class="hint-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Live Ridge Regression forecast from FD001 training data (test RMSE: <span id="simModelRmse" class="mono">21.69</span> cycles).
+          </div>
+
+          <div class="sim-layout">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Sensor Telemetry Controls (14 Useful Sensors)</div>
+                  <div class="card-desc">6 constant FD001 sensors (s1, s5, s10, s16, s18, s19) are excluded</div>
+                </div>
+                <div class="head-controls">
+                  <select class="select select-sm" id="simEnginePicker" aria-label="Load test engine"></select>
+                  <select class="select select-sm" id="simPresetSelect" aria-label="Load health preset">
+                    <option value="">Preset…</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="warning">Warning</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slider-grid" id="simSliders"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Live RUL Forecast</div>
+                    <div class="card-desc" id="simSourceLabel">Loaded: Engine #1 (real test reading)</div>
+                  </div>
+                  <span class="badge badge-emerald" id="simStateBadge">Healthy</span>
+                </div>
+
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" viewBox="0 0 220 220">
+                    <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16" stroke-dasharray="414.7 552.9" stroke-linecap="round" transform="rotate(135 110 110)" />
+                    <circle id="simGaugeArc" cx="110" cy="110" r="88" fill="none" stroke="#f5f5f7" stroke-width="16" stroke-dasharray="300 552.9" stroke-linecap="round" transform="rotate(135 110 110)" style="transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;" />
+                    <text x="110" y="108" text-anchor="middle" class="gauge-val" id="simGaugeVal">98</text>
+                    <text x="110" y="132" text-anchor="middle" class="gauge-sub">Cycles Left</text>
+                  </svg>
+                </div>
+
+                <div class="sim-stats">
+                  <div class="sim-stat">
+                    <strong id="simFailProb">2%</strong>
+                    <span>Fail ≤30 Risk</span>
+                  </div>
+                  <div class="sim-stat">
+                    <strong id="simTrueCompare">—</strong>
+                    <span>True RUL</span>
+                  </div>
+                  <div class="sim-stat">
+                    <strong id="simPcaPos">0.0, 0.0</strong>
+                    <span>PC1, PC2</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Top Sensor Contributions to RUL</div>
+                    <div class="card-desc">Deviation from fleet mean × Ridge weight (cycles impact)</div>
+                  </div>
+                </div>
+                <div class="chart-box short">
+                  <canvas id="simContribChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 3: REGRESSION ===================== -->
+        <section class="view-panel" id="view-regression">
+          <div class="kpi-grid" id="regKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Model Benchmark Comparison</div>
+                  <div class="card-desc">Lower is better for RMSE / MAE · Higher is better for R² / Within ±20%</div>
+                </div>
+                <select class="select select-sm" id="regMetricToggle" aria-label="Metric">
+                  <option value="RMSE" selected>RMSE</option>
+                  <option value="MAE">MAE</option>
+                  <option value="R2">R²</option>
+                  <option value="within20_pct">Within ±20%</option>
+                </select>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="regBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Accuracy vs. Training Time</div>
+                  <div class="card-desc">Lower-left corner = fast and accurate</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="regSpeedScatter"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div>
+                  <div class="card-title">Editable Regression Models Table</div>
+                  <div class="card-desc">Click any model name or metric cell to edit — charts &amp; KPIs refresh immediately</div>
+                </div>
+              </div>
+              <div class="toolbar-right">
+                <details class="more-menu">
+                  <summary class="btn btn-sm btn-ghost">Actions</summary>
+                  <div class="more-menu-body">
+                    <button class="btn btn-sm btn-ghost" id="btnAddReg">+ Add Model</button>
+                    <button class="btn btn-sm btn-ghost" id="btnExportRegCsv">Export CSV</button>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px">#</th>
+                    <th>Model</th>
+                    <th class="num">RMSE ↓</th>
+                    <th class="num">MAE ↓</th>
+                    <th class="num">R² ↑</th>
+                    <th class="num">Within ±20% ↑</th>
+                    <th class="num">Train (s)</th>
+                    <th class="center">Status</th>
+                    <th class="center" style="width:52px">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="regTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: CLASSIFICATION ===================== -->
+        <section class="view-panel" id="view-classification">
+          <div class="kpi-grid" id="clsKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Binary Failure-Within-30-Cycles Comparison</div>
+                  <div class="card-desc">25 of 100 test engines fail within 30 cycles · Recall &amp; F1 matter most</div>
+                </div>
+                <select class="select select-sm" id="clsMetricToggle" aria-label="Metric">
+                  <option value="F1" selected>F1</option>
+                  <option value="ROC_AUC">ROC-AUC</option>
+                  <option value="Recall">Recall</option>
+                  <option value="Precision">Precision</option>
+                  <option value="Accuracy">Accuracy</option>
+                </select>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="clsBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Precision vs. Recall Trade-off</div>
+                  <div class="card-desc">Top-right = catches failures with few false alarms</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="clsPrScatter"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="toolbar">
+                <div>
+                  <div class="card-title">Editable Binary Classifiers (12)</div>
+                  <div class="card-desc">Click any value to edit live</div>
+                </div>
+                <div class="toolbar-right">
+                  <details class="more-menu">
+                    <summary class="btn btn-sm btn-ghost">Actions</summary>
+                    <div class="more-menu-body">
+                      <button class="btn btn-sm btn-ghost" id="btnAddCls">+ Add Model</button>
+                      <button class="btn btn-sm btn-ghost" id="btnExportClsCsv">Export CSV</button>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">Acc</th>
+                      <th class="num">Prec</th>
+                      <th class="num">Rec</th>
+                      <th class="num">F1</th>
+                      <th class="num">AUC</th>
+                      <th class="center">Del</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">3 Health States (Multiclass)</div>
+                  <div class="card-desc">Critical ≤20 · Warning 21–50 · Healthy &gt;50</div>
+                </div>
+              </div>
+              <div class="chart-box short" style="margin-bottom:14px;">
+                <canvas id="multiBarChart"></canvas>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">Accuracy</th>
+                      <th class="num">Macro-F1</th>
+                    </tr>
+                  </thead>
+                  <tbody id="multiTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: ENGINE EXPLORER ===================== -->
+        <section class="view-panel" id="view-engines">
+          <div class="threshold-bar">
+            <div class="threshold-item">
+              <span class="badge badge-rose">Critical ≤</span>
+              <input type="number" id="thrCritical" class="input input-sm input-mono" min="1" max="100" value="20" />
+              <span>cycles</span>
+            </div>
+            <div class="threshold-item">
+              <span class="badge badge-amber">Warning ≤</span>
+              <input type="number" id="thrWarning" class="input input-sm input-mono" min="5" max="125" value="50" />
+              <span>cycles</span>
+            </div>
+            <div class="threshold-item">
+              <span class="badge badge-cyan">Tolerance ±</span>
+              <input type="number" id="thrTolerance" class="input input-sm input-mono" min="1" max="60" value="20" />
+              <span>cycles</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="engKpis"></div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Live True vs. Predicted RUL (Filtered Engines)</div>
+                <div class="card-desc">Click any point to inspect that engine in the side drawer</div>
+              </div>
+              <span class="badge badge-cyan" id="engChartBadge">100 shown</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="engCompareChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <input type="text" class="input" id="engSearch" placeholder="Search engine # (e.g. 79)..." style="width:210px;" />
+                <select class="select" id="engFilter">
+                  <option value="all">All engines</option>
+                  <option value="within">Within ±tolerance</option>
+                  <option value="missed">Missed (&gt; tolerance)</option>
+                  <option value="critical">Critical</option>
+                  <option value="warning">Warning</option>
+                  <option value="healthy">Healthy</option>
+                </select>
+                <select class="select" id="engSort">
+                  <option value="unit">Sort: Engine #</option>
+                  <option value="absDesc">Sort: Worst Error</option>
+                  <option value="trueAsc">Sort: Lowest True RUL</option>
+                  <option value="predAsc">Sort: Lowest Pred RUL</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <details class="more-menu">
+                  <summary class="btn btn-sm btn-ghost">Actions</summary>
+                  <div class="more-menu-body">
+                    <button class="btn btn-sm btn-ghost" id="btnAddEngine">+ Add Engine</button>
+                    <button class="btn btn-sm btn-ghost" id="btnExportEngCsv">Export CSV</button>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Engine</th>
+                    <th class="num">Last Cycle</th>
+                    <th class="num">True RUL (Edit)</th>
+                    <th class="num">Pred RUL (Edit)</th>
+                    <th class="num">Error</th>
+                    <th class="num">|Error|</th>
+                    <th class="center">Hit</th>
+                    <th class="center">Health State</th>
+                    <th class="center">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="engTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 6: PCA & SENSORS ===================== -->
+        <section class="view-panel" id="view-pca">
+          <div class="kpi-grid" id="pcaKpis"></div>
+
+          <div class="grid-asym">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Real 2D PCA Projection (100 Test Engines)</div>
+                  <div class="card-desc">Computed directly from standardized FD001 sensor readings · colored by live Health State</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="pcaScatterChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Sensor Correlation with RUL (|r|)</div>
+                  <div class="card-desc">Pearson correlation across 20,631 training cycles (white = rises before failure, grey = drops)</div>
+                </div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="sensorCorrChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Degradation Trajectory (Cycles Before Failure)</div>
+                  <div class="card-desc">Median line with p10–p90 spread across all 100 training engines</div>
+                </div>
+                <select class="select select-sm" id="pcaDriftSelector" aria-label="Sensor">
+                  <option value="s11" selected>s11 · Pressure</option>
+                  <option value="s4">s4 · LPT temp</option>
+                  <option value="s9">s9 · Core speed</option>
+                  <option value="s12">s12 · Bypass ratio</option>
+                  <option value="s7">s7 · HPC pressure</option>
+                  <option value="s15">s15 · Bypass ratio</option>
+                </select>
+              </div>
+              <div class="chart-box">
+                <canvas id="pcaDriftChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">14 Useful Sensors Reference</div>
+                  <div class="card-desc">Training set statistics (min / mean / max / Pearson r)</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:290px; overflow-y:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Sensor</th>
+                      <th>Description</th>
+                      <th class="num">Mean</th>
+                      <th class="num">r (RUL)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sensorStatsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <footer>
-    ML Project 05 — Hafiz Muhammad Hamza Khalid · Muhammad Shahziab · BSCS, Lahore Garrison University<br>
-    Data: NASA Ames PCoE C-MAPSS FD001 (Saxena et al., PHM08) · <a href="https://github.com/HxSageterrius/turbofan-failure-prediction-rul">GitHub repo</a>
-  </footer>
-</div>
+  <!-- SLIDE-OVER ENGINE INSPECTOR DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="engineDrawer" aria-label="Engine inspector">
+    <div class="drawer-head">
+      <div>
+        <div class="card-title" id="drawerTitle">Engine #—</div>
+        <div class="card-desc" id="drawerSub">Last recorded cycle telemetry</div>
+      </div>
+      <button class="btn btn-sm btn-icon btn-ghost" id="drawerClose" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <button class="btn btn-sm btn-danger" id="drawerDeleteBtn">Delete Engine</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm btn-ghost" id="drawerSimBtn">Send to Simulator</button>
+        <button class="btn btn-sm btn-primary" id="drawerDoneBtn">Done</button>
+      </div>
+    </div>
+  </aside>
 
-<script>
-const API = 'https://hxsageterrius-predict-failure-turbofan-rul.hf.space';
-const FALLBACK = {"meta": {"sensors": ["s2", "s3", "s4", "s7", "s8", "s9", "s11", "s12", "s13", "s14", "s15", "s17", "s20", "s21"], "stats": {"s2": {"min": 641.21, "max": 644.53, "mean": 642.6809, "importance": 0.0132}, "s3": {"min": 1571.04, "max": 1616.91, "mean": 1590.5231, "importance": 0.0125}, "s4": {"min": 1382.25, "max": 1441.49, "mean": 1408.9338, "importance": 0.0724}, "s7": {"min": 549.85, "max": 556.06, "mean": 553.3677, "importance": 0.024}, "s8": {"min": 2387.9, "max": 2388.56, "mean": 2388.0967, "importance": 0.0088}, "s9": {"min": 9021.73, "max": 9244.59, "mean": 9065.2429, "importance": 0.1333}, "s11": {"min": 46.85, "max": 48.53, "mean": 47.5412, "importance": 0.6097}, "s12": {"min": 518.69, "max": 523.38, "mean": 521.4135, "importance": 0.044}, "s13": {"min": 2387.88, "max": 2388.56, "mean": 2388.0962, "importance": 0.0116}, "s14": {"min": 8099.94, "max": 8293.72, "mean": 8143.7527, "importance": 0.0229}, "s15": {"min": 8.3249, "max": 8.5848, "mean": 8.4421, "importance": 0.0188}, "s17": {"min": 388.0, "max": 400.0, "mean": 393.2107, "importance": 0.0036}, "s20": {"min": 38.14, "max": 39.43, "mean": 38.8163, "importance": 0.011}, "s21": {"min": 22.8942, "max": 23.6184, "mean": 23.2897, "importance": 0.0139}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799}], "health_labels": ["Critical", "Warning", "Healthy"], "presets": [{"label": "Healthy engine", "engine": 26, "true_rul": 119.0, "sensors": {"s2": 642.31, "s3": 1580.98, "s4": 1402.4, "s7": 554.45, "s8": 2388.02, "s9": 9074.01, "s11": 47.4, "s12": 521.93, "s13": 2387.98, "s14": 8151.64, "s15": 8.4331, "s17": 392.0, "s20": 38.89, "s21": 23.366}}, {"label": "Mid-life engine", "engine": 43, "true_rul": 59.0, "sensors": {"s2": 642.77, "s3": 1594.19, "s4": 1418.4, "s7": 552.25, "s8": 2388.13, "s9": 9052.93, "s11": 47.6, "s12": 520.86, "s13": 2388.16, "s14": 8135.46, "s15": 8.4456, "s17": 394.0, "s20": 38.63, "s21": 23.2379}}, {"label": "Near failure", "engine": 56, "true_rul": 15.0, "sensors": {"s2": 643.32, "s3": 1598.6, "s4": 1416.85, "s7": 551.45, "s8": 2388.23, "s9": 9035.55, "s11": 48.02, "s12": 520.0, "s13": 2388.23, "s14": 8116.7, "s15": 8.5235, "s17": 395.0, "s20": 38.51, "s21": 23.1772}}]}, "results": [{"headline": {"rul_cycles": 113.0, "rul_model": "Bagging", "fail_within_30_probability": 0.0, "fail_model": "Naive Bayes", "health_state": "Healthy", "health_model": "MLP (Neural Net)", "verdict": "Healthy", "recommended_action": "Keep flying \u2014 re-check at the next reading.", "regressor_spread": {"min": 93.9, "max": 115.4, "mean": 109.2}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 113.0}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 110.8}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 106.9}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 113.1}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 111.8}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 112.6}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 108.3}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 115.4}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 93.9}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.4}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.5}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 110.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 110.2}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 100.7}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 0.0, "label": "OK >30"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.0, "label": "OK >30"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.0, "label": "OK >30"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.0, "label": "OK >30"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.0, "label": "OK >30"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.0, "label": "OK >30"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.0, "label": "OK >30"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.0, "label": "OK >30"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.0, "label": "OK >30"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.197, "label": "OK >30"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.005, "label": "OK >30"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.0, "label": "OK >30"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Healthy"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.012, "Healthy": 0.988}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Healthy", "probabilities": {"Critical": 0.0, "Warning": 0.0, "Healthy": 1.0}}]}, {"headline": {"rul_cycles": 66.8, "rul_model": "Bagging", "fail_within_30_probability": 0.016, "fail_model": "Naive Bayes", "health_state": "Healthy", "health_model": "MLP (Neural Net)", "verdict": "Healthy", "recommended_action": "Keep flying \u2014 re-check at the next reading.", "regressor_spread": {"min": 60.4, "max": 73.7, "mean": 68.1}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 66.8}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 70.1}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 66.9}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 65.8}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 66.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 63.1}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 73.5}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 71.8}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 60.4}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 69.0}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 69.0}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 68.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 69.1}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 73.7}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 0.016, "label": "OK >30"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.041, "label": "OK >30"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.196, "label": "OK >30"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.213, "label": "OK >30"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.103, "label": "OK >30"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.12, "label": "OK >30"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.0, "label": "OK >30"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.046, "label": "OK >30"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.2, "label": "OK >30"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.445, "label": "OK >30"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.025, "label": "OK >30"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.107, "label": "OK >30"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Healthy", "probabilities": {"Critical": 0.001, "Warning": 0.342, "Healthy": 0.656}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Warning", "probabilities": {"Critical": 0.003, "Warning": 0.657, "Healthy": 0.34}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Warning"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Warning", "probabilities": {"Critical": 0.004, "Warning": 0.712, "Healthy": 0.285}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Healthy", "probabilities": {"Critical": 0.002, "Warning": 0.418, "Healthy": 0.579}}]}, {"headline": {"rul_cycles": 13.6, "rul_model": "Bagging", "fail_within_30_probability": 1.0, "fail_model": "Naive Bayes", "health_state": "Critical", "health_model": "MLP (Neural Net)", "verdict": "Critical", "recommended_action": "Ground the engine \u2014 schedule maintenance now.", "regressor_spread": {"min": 12.7, "max": 41.8, "mean": 23.9}}, "regressors": [{"name": "Bagging", "file": "reg_bagging.joblib", "rmse": 17.98, "mae": 12.84, "r2": 0.813, "within20_pct": 76.0, "prediction": 13.6}, {"name": "Extra Trees", "file": "reg_extra_trees.joblib", "rmse": 17.98, "mae": 13.14, "r2": 0.813, "within20_pct": 74.0, "prediction": 14.2}, {"name": "MLP (Neural Net)", "file": "reg_mlp_neural_net.joblib", "rmse": 17.98, "mae": 13.19, "r2": 0.813, "within20_pct": 74.0, "prediction": 18.2}, {"name": "Random Forest", "file": "reg_random_forest.joblib", "rmse": 18.26, "mae": 13.23, "r2": 0.807, "within20_pct": 75.0, "prediction": 14.5}, {"name": "Stacking Ensemble", "file": "reg_stacking_ensemble.joblib", "rmse": 18.49, "mae": 13.24, "r2": 0.802, "within20_pct": 73.0, "prediction": 16.0}, {"name": "Gradient Boosting (Hist)", "file": "reg_gradient_boosting_hist.joblib", "rmse": 18.72, "mae": 13.42, "r2": 0.797, "within20_pct": 75.0, "prediction": 12.7}, {"name": "KNN Regressor", "file": "reg_knn_regressor.joblib", "rmse": 18.79, "mae": 13.62, "r2": 0.796, "within20_pct": 75.0, "prediction": 16.1}, {"name": "SVR (RBF)", "file": "reg_svr_rbf.joblib", "rmse": 19.49, "mae": 14.19, "r2": 0.78, "within20_pct": 75.0, "prediction": 15.0}, {"name": "Decision Tree", "file": "reg_decision_tree.joblib", "rmse": 21.01, "mae": 15.65, "r2": 0.744, "within20_pct": 71.0, "prediction": 20.0}, {"name": "Linear Regression", "file": "reg_linear_regression.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.7}, {"name": "Ridge", "file": "reg_ridge.joblib", "rmse": 21.9, "mae": 17.61, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.7}, {"name": "ElasticNet", "file": "reg_elasticnet.joblib", "rmse": 21.9, "mae": 17.62, "r2": 0.722, "within20_pct": 65.0, "prediction": 41.8}, {"name": "Lasso", "file": "reg_lasso.joblib", "rmse": 21.94, "mae": 17.65, "r2": 0.721, "within20_pct": 65.0, "prediction": 41.7}, {"name": "AdaBoost", "file": "reg_adaboost.joblib", "rmse": 22.72, "mae": 18.5, "r2": 0.701, "within20_pct": 63.0, "prediction": 27.9}], "classifiers": [{"name": "Naive Bayes", "file": "clf_naive_bayes.joblib", "accuracy": 0.94, "precision": 0.852, "recall": 0.92, "f1": 0.885, "roc_auc": 0.988, "probability": 1.0, "label": "FAIL \u226430"}, {"name": "SVM (RBF)", "file": "clf_svm_rbf.joblib", "accuracy": 0.93, "precision": 0.821, "recall": 0.92, "f1": 0.868, "roc_auc": 0.979, "probability": 0.81, "label": "FAIL \u226430"}, {"name": "Logistic Regression", "file": "clf_logistic_regression.joblib", "accuracy": 0.92, "precision": 0.815, "recall": 0.88, "f1": 0.846, "roc_auc": 0.978, "probability": 0.969, "label": "FAIL \u226430"}, {"name": "Random Forest", "file": "clf_random_forest.joblib", "accuracy": 0.92, "precision": 0.905, "recall": 0.76, "f1": 0.826, "roc_auc": 0.984, "probability": 0.98, "label": "FAIL \u226430"}, {"name": "Extra Trees", "file": "clf_extra_trees.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.985, "probability": 0.953, "label": "FAIL \u226430"}, {"name": "Bagging", "file": "clf_bagging.joblib", "accuracy": 0.92, "precision": 0.947, "recall": 0.72, "f1": 0.818, "roc_auc": 0.977, "probability": 0.98, "label": "FAIL \u226430"}, {"name": "Decision Tree", "file": "clf_decision_tree.joblib", "accuracy": 0.9, "precision": 0.778, "recall": 0.84, "f1": 0.808, "roc_auc": 0.929, "probability": 0.954, "label": "FAIL \u226430"}, {"name": "MLP (Neural Net)", "file": "clf_mlp_neural_net.joblib", "accuracy": 0.91, "precision": 0.9, "recall": 0.72, "f1": 0.8, "roc_auc": 0.983, "probability": 0.955, "label": "FAIL \u226430"}, {"name": "KNN Classifier", "file": "clf_knn_classifier.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.979, "probability": 0.9, "label": "FAIL \u226430"}, {"name": "AdaBoost", "file": "clf_adaboost.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.974, "probability": 0.564, "label": "FAIL \u226430"}, {"name": "Stacking Ensemble", "file": "clf_stacking_ensemble.joblib", "accuracy": 0.9, "precision": 0.895, "recall": 0.68, "f1": 0.773, "roc_auc": 0.977, "probability": 0.925, "label": "FAIL \u226430"}, {"name": "Gradient Boosting (Hist)", "file": "clf_gradient_boosting_hist.joblib", "accuracy": 0.89, "precision": 0.889, "recall": 0.64, "f1": 0.744, "roc_auc": 0.98, "probability": 0.979, "label": "FAIL \u226430"}], "multiclass": [{"name": "MLP (Neural Net)", "file": "mc_mlp_neural_net.joblib", "accuracy": 0.89, "f1_macro": 0.833, "state": "Critical", "probabilities": {"Critical": 0.842, "Warning": 0.157, "Healthy": 0.001}}, {"name": "Random Forest", "file": "mc_random_forest.joblib", "accuracy": 0.87, "f1_macro": 0.824, "state": "Critical", "probabilities": {"Critical": 0.893, "Warning": 0.107, "Healthy": 0.0}}, {"name": "SVM (RBF)", "file": "mc_svm_rbf.joblib", "accuracy": 0.86, "f1_macro": 0.823, "state": "Critical"}, {"name": "Logistic Regression", "file": "mc_logistic_regression.joblib", "accuracy": 0.86, "f1_macro": 0.818, "state": "Critical", "probabilities": {"Critical": 0.662, "Warning": 0.333, "Healthy": 0.005}}, {"name": "Gradient Boosting (Hist)", "file": "mc_gradient_boosting_hist.joblib", "accuracy": 0.86, "f1_macro": 0.799, "state": "Critical", "probabilities": {"Critical": 0.966, "Warning": 0.033, "Healthy": 0.001}}]}]};
-let META=null, values={}, currentPreset=0, liveMode=false, shownRul=0, lastData=null, regMetric='prediction';
-const CHARTS = {"pvt": [{"engine": 34, "true": 7.0, "pred": 7.0}, {"engine": 31, "true": 8.0, "pred": 21.1}, {"engine": 81, "true": 8.0, "pred": 6.8}, {"engine": 68, "true": 8.0, "pred": 18.4}, {"engine": 82, "true": 9.0, "pred": 9.3}, {"engine": 76, "true": 10.0, "pred": 13.2}, {"engine": 42, "true": 10.0, "pred": 19.9}, {"engine": 35, "true": 11.0, "pred": 7.5}, {"engine": 66, "true": 14.0, "pred": 16.6}, {"engine": 56, "true": 15.0, "pred": 13.6}, {"engine": 20, "true": 16.0, "pred": 20.8}, {"engine": 41, "true": 18.0, "pred": 67.3}, {"engine": 36, "true": 19.0, "pred": 24.6}, {"engine": 24, "true": 20.0, "pred": 22.6}, {"engine": 92, "true": 20.0, "pred": 22.7}, {"engine": 100, "true": 20.0, "pred": 15.6}, {"engine": 37, "true": 21.0, "pred": 60.0}, {"engine": 49, "true": 21.0, "pred": 16.3}, {"engine": 61, "true": 21.0, "pred": 45.9}, {"engine": 53, "true": 26.0, "pred": 35.5}, {"engine": 90, "true": 28.0, "pred": 32.4}, {"engine": 40, "true": 28.0, "pred": 32.8}, {"engine": 64, "true": 28.0, "pred": 51.3}, {"engine": 18, "true": 28.0, "pred": 66.8}, {"engine": 52, "true": 29.0, "pred": 30.0}, {"engine": 77, "true": 34.0, "pred": 28.4}, {"engine": 58, "true": 37.0, "pred": 52.0}, {"engine": 91, "true": 38.0, "pred": 28.7}, {"engine": 46, "true": 47.0, "pred": 51.0}, {"engine": 32, "true": 48.0, "pred": 49.0}, {"engine": 38, "true": 50.0, "pred": 49.9}, {"engine": 17, "true": 50.0, "pred": 54.3}, {"engine": 72, "true": 50.0, "pred": 69.8}, {"engine": 62, "true": 54.0, "pred": 52.9}, {"engine": 94, "true": 55.0, "pred": 50.2}, {"engine": 21, "true": 57.0, "pred": 68.2}, {"engine": 84, "true": 58.0, "pred": 45.9}, {"engine": 43, "true": 59.0, "pred": 66.8}, {"engine": 98, "true": 59.0, "pred": 89.2}, {"engine": 79, "true": 63.0, "pred": 115.7}, {"engine": 27, "true": 66.0, "pred": 117.0}, {"engine": 3, "true": 69.0, "pred": 64.3}, {"engine": 63, "true": 72.0, "pred": 68.7}, {"engine": 67, "true": 77.0, "pred": 106.3}, {"engine": 50, "true": 79.0, "pred": 102.1}, {"engine": 4, "true": 82.0, "pred": 89.0}, {"engine": 97, "true": 82.0, "pred": 82.4}, {"engine": 15, "true": 83.0, "pred": 117.4}, {"engine": 16, "true": 84.0, "pred": 112.0}, {"engine": 93, "true": 85.0, "pred": 50.5}, {"engine": 19, "true": 87.0, "pred": 107.9}, {"engine": 86, "true": 89.0, "pred": 78.1}, {"engine": 80, "true": 90.0, "pred": 71.3}, {"engine": 29, "true": 90.0, "pred": 103.2}, {"engine": 5, "true": 91.0, "pred": 99.6}, {"engine": 7, "true": 91.0, "pred": 103.5}, {"engine": 48, "true": 92.0, "pred": 98.8}, {"engine": 6, "true": 93.0, "pred": 102.1}, {"engine": 70, "true": 94.0, "pred": 108.0}, {"engine": 8, "true": 95.0, "pred": 95.8}, {"engine": 13, "true": 95.0, "pred": 97.0}, {"engine": 10, "true": 96.0, "pred": 111.2}, {"engine": 11, "true": 97.0, "pred": 81.1}, {"engine": 54, "true": 97.0, "pred": 122.0}, {"engine": 28, "true": 97.0, "pred": 97.5}, {"engine": 2, "true": 98.0, "pred": 118.8}, {"engine": 60, "true": 100.0, "pred": 110.5}, {"engine": 57, "true": 103.0, "pred": 103.2}, {"engine": 33, "true": 106.0, "pred": 101.5}, {"engine": 78, "true": 107.0, "pred": 124.1}, {"engine": 14, "true": 107.0, "pred": 103.8}, {"engine": 44, "true": 109.0, "pred": 106.2}, {"engine": 9, "true": 111.0, "pred": 105.1}, {"engine": 22, "true": 111.0, "pred": 112.4}, {"engine": 1, "true": 112.0, "pred": 118.7}, {"engine": 23, "true": 113.0, "pred": 120.7}, {"engine": 75, "true": 113.0, "pred": 113.1}, {"engine": 45, "true": 114.0, "pred": 73.1}, {"engine": 51, "true": 114.0, "pred": 114.5}, {"engine": 59, "true": 114.0, "pred": 120.9}, {"engine": 30, "true": 115.0, "pred": 101.3}, {"engine": 88, "true": 115.0, "pred": 114.6}, {"engine": 87, "true": 116.0, "pred": 105.6}, {"engine": 99, "true": 117.0, "pred": 123.2}, {"engine": 71, "true": 118.0, "pred": 113.7}, {"engine": 85, "true": 118.0, "pred": 110.3}, {"engine": 26, "true": 119.0, "pred": 113.0}, {"engine": 69, "true": 121.0, "pred": 113.8}, {"engine": 12, "true": 124.0, "pred": 81.8}, {"engine": 74, "true": 126.0, "pred": 93.3}, {"engine": 95, "true": 128.0, "pred": 117.5}, {"engine": 65, "true": 128.0, "pred": 123.5}, {"engine": 73, "true": 131.0, "pred": 117.4}, {"engine": 47, "true": 135.0, "pred": 115.6}, {"engine": 89, "true": 136.0, "pred": 112.2}, {"engine": 55, "true": 137.0, "pred": 114.1}, {"engine": 96, "true": 137.0, "pred": 122.6}, {"engine": 83, "true": 137.0, "pred": 107.2}, {"engine": 39, "true": 142.0, "pred": 118.1}, {"engine": 25, "true": 145.0, "pred": 118.7}], "drift": {"s4": [{"c": -300, "m": 1402.49, "lo": 1401.89, "hi": 1403.08}, {"c": -295, "m": 1400.34, "lo": 1399.11, "hi": 1402.14}, {"c": -290, "m": 1400.91, "lo": 1397.55, "hi": 1402.54}, {"c": -285, "m": 1398.36, "lo": 1394.95, "hi": 1399.09}, {"c": -280, "m": 1400.74, "lo": 1398.78, "hi": 1400.86}, {"c": -275, "m": 1403.99, "lo": 1401.44, "hi": 1406.47}, {"c": -270, "m": 1402.98, "lo": 1398.76, "hi": 1406.18}, {"c": -265, "m": 1400.3, "lo": 1397.94, "hi": 1405.09}, {"c": -260, "m": 1397.51, "lo": 1396.95, "hi": 1406.51}, {"c": -255, "m": 1400.18, "lo": 1396.28, "hi": 1403.28}, {"c": -250, "m": 1401.71, "lo": 1399.72, "hi": 1405.08}, {"c": -245, "m": 1400.89, "lo": 1393.25, "hi": 1404.7}, {"c": -240, "m": 1399.94, "lo": 1396.46, "hi": 1405.32}, {"c": -235, "m": 1401.66, "lo": 1399.43, "hi": 1407.98}, {"c": -230, "m": 1400.68, "lo": 1396.07, "hi": 1405.65}, {"c": -225, "m": 1402.93, "lo": 1399.5, "hi": 1404.93}, {"c": -220, "m": 1402.06, "lo": 1398.47, "hi": 1403.85}, {"c": -215, "m": 1402.66, "lo": 1398.8, "hi": 1405.61}, {"c": -210, "m": 1402.37, "lo": 1398.66, "hi": 1406.85}, {"c": -205, "m": 1401.0, "lo": 1396.84, "hi": 1405.88}, {"c": -200, "m": 1401.24, "lo": 1397.05, "hi": 1407.09}, {"c": -195, "m": 1401.64, "lo": 1396.85, "hi": 1406.14}, {"c": -190, "m": 1402.83, "lo": 1399.27, "hi": 1406.08}, {"c": -185, "m": 1403.61, "lo": 1398.72, "hi": 1407.51}, {"c": -180, "m": 1403.03, "lo": 1400.15, "hi": 1407.05}, {"c": -175, "m": 1402.59, "lo": 1398.24, "hi": 1407.43}, {"c": -170, "m": 1404.1, "lo": 1399.36, "hi": 1408.11}, {"c": -165, "m": 1404.31, "lo": 1399.64, "hi": 1406.98}, {"c": -160, "m": 1402.56, "lo": 1398.92, "hi": 1407.13}, {"c": -155, "m": 1403.23, "lo": 1399.39, "hi": 1407.4}, {"c": -150, "m": 1404.19, "lo": 1398.67, "hi": 1408.12}, {"c": -145, "m": 1404.38, "lo": 1400.68, "hi": 1406.93}, {"c": -140, "m": 1404.42, "lo": 1399.85, "hi": 1408.06}, {"c": -135, "m": 1404.04, "lo": 1399.77, "hi": 1408.67}, {"c": -130, "m": 1402.96, "lo": 1399.63, "hi": 1407.11}, {"c": -125, "m": 1405.95, "lo": 1401.64, "hi": 1409.89}, {"c": -120, "m": 1404.13, "lo": 1399.94, "hi": 1407.98}, {"c": -115, "m": 1404.34, "lo": 1400.99, "hi": 1408.29}, {"c": -110, "m": 1405.68, "lo": 1400.52, "hi": 1410.85}, {"c": -105, "m": 1406.3, "lo": 1403.05, "hi": 1410.18}, {"c": -100, "m": 1406.91, "lo": 1402.55, "hi": 1410.81}, {"c": -95, "m": 1407.86, "lo": 1404.05, "hi": 1411.18}, {"c": -90, "m": 1405.93, "lo": 1401.99, "hi": 1411.83}, {"c": -85, "m": 1407.65, "lo": 1402.91, "hi": 1412.19}, {"c": -80, "m": 1409.85, "lo": 1404.72, "hi": 1412.62}, {"c": -75, "m": 1408.67, "lo": 1404.96, "hi": 1412.54}, {"c": -70, "m": 1409.53, "lo": 1403.34, "hi": 1414.15}, {"c": -65, "m": 1410.12, "lo": 1405.6, "hi": 1413.89}, {"c": -60, "m": 1411.01, "lo": 1405.62, "hi": 1415.11}, {"c": -55, "m": 1410.76, "lo": 1407.53, "hi": 1415.17}, {"c": -50, "m": 1413.05, "lo": 1409.38, "hi": 1416.75}, {"c": -45, "m": 1412.93, "lo": 1409.27, "hi": 1415.91}, {"c": -40, "m": 1415.09, "lo": 1411.86, "hi": 1418.43}, {"c": -35, "m": 1416.33, "lo": 1413.1, "hi": 1419.62}, {"c": -30, "m": 1418.39, "lo": 1415.26, "hi": 1421.76}, {"c": -25, "m": 1418.06, "lo": 1415.12, "hi": 1421.36}, {"c": -20, "m": 1420.4, "lo": 1416.91, "hi": 1423.91}, {"c": -15, "m": 1423.21, "lo": 1420.15, "hi": 1425.88}, {"c": -10, "m": 1424.47, "lo": 1421.73, "hi": 1426.07}, {"c": -5, "m": 1427.45, "lo": 1424.74, "hi": 1430.52}, {"c": 0, "m": 1431.41, "lo": 1428.07, "hi": 1433.35}], "s11": [{"c": -300, "m": 47.25, "lo": 47.2, "hi": 47.29}, {"c": -295, "m": 47.36, "lo": 47.31, "hi": 47.43}, {"c": -290, "m": 47.32, "lo": 47.19, "hi": 47.34}, {"c": -285, "m": 47.34, "lo": 47.26, "hi": 47.37}, {"c": -280, "m": 47.27, "lo": 47.14, "hi": 47.37}, {"c": -275, "m": 47.27, "lo": 47.17, "hi": 47.43}, {"c": -270, "m": 47.3, "lo": 47.23, "hi": 47.34}, {"c": -265, "m": 47.34, "lo": 47.29, "hi": 47.5}, {"c": -260, "m": 47.34, "lo": 47.26, "hi": 47.47}, {"c": -255, "m": 47.29, "lo": 47.2, "hi": 47.42}, {"c": -250, "m": 47.24, "lo": 47.13, "hi": 47.37}, {"c": -245, "m": 47.28, "lo": 47.22, "hi": 47.45}, {"c": -240, "m": 47.31, "lo": 47.16, "hi": 47.38}, {"c": -235, "m": 47.3, "lo": 47.22, "hi": 47.48}, {"c": -230, "m": 47.25, "lo": 47.16, "hi": 47.44}, {"c": -225, "m": 47.32, "lo": 47.22, "hi": 47.54}, {"c": -220, "m": 47.35, "lo": 47.17, "hi": 47.45}, {"c": -215, "m": 47.3, "lo": 47.21, "hi": 47.37}, {"c": -210, "m": 47.29, "lo": 47.18, "hi": 47.46}, {"c": -205, "m": 47.33, "lo": 47.19, "hi": 47.41}, {"c": -200, "m": 47.33, "lo": 47.24, "hi": 47.45}, {"c": -195, "m": 47.34, "lo": 47.21, "hi": 47.47}, {"c": -190, "m": 47.35, "lo": 47.21, "hi": 47.49}, {"c": -185, "m": 47.34, "lo": 47.27, "hi": 47.45}, {"c": -180, "m": 47.34, "lo": 47.21, "hi": 47.51}, {"c": -175, "m": 47.34, "lo": 47.21, "hi": 47.5}, {"c": -170, "m": 47.36, "lo": 47.24, "hi": 47.51}, {"c": -165, "m": 47.37, "lo": 47.27, "hi": 47.51}, {"c": -160, "m": 47.41, "lo": 47.28, "hi": 47.52}, {"c": -155, "m": 47.42, "lo": 47.24, "hi": 47.51}, {"c": -150, "m": 47.39, "lo": 47.27, "hi": 47.49}, {"c": -145, "m": 47.39, "lo": 47.27, "hi": 47.51}, {"c": -140, "m": 47.41, "lo": 47.27, "hi": 47.52}, {"c": -135, "m": 47.41, "lo": 47.28, "hi": 47.51}, {"c": -130, "m": 47.39, "lo": 47.29, "hi": 47.49}, {"c": -125, "m": 47.42, "lo": 47.3, "hi": 47.54}, {"c": -120, "m": 47.39, "lo": 47.28, "hi": 47.55}, {"c": -115, "m": 47.42, "lo": 47.31, "hi": 47.57}, {"c": -110, "m": 47.44, "lo": 47.32, "hi": 47.53}, {"c": -105, "m": 47.47, "lo": 47.35, "hi": 47.6}, {"c": -100, "m": 47.48, "lo": 47.36, "hi": 47.58}, {"c": -95, "m": 47.48, "lo": 47.36, "hi": 47.62}, {"c": -90, "m": 47.47, "lo": 47.34, "hi": 47.62}, {"c": -85, "m": 47.48, "lo": 47.37, "hi": 47.62}, {"c": -80, "m": 47.52, "lo": 47.39, "hi": 47.64}, {"c": -75, "m": 47.53, "lo": 47.43, "hi": 47.62}, {"c": -70, "m": 47.57, "lo": 47.42, "hi": 47.66}, {"c": -65, "m": 47.54, "lo": 47.44, "hi": 47.69}, {"c": -60, "m": 47.59, "lo": 47.48, "hi": 47.69}, {"c": -55, "m": 47.64, "lo": 47.56, "hi": 47.71}, {"c": -50, "m": 47.64, "lo": 47.54, "hi": 47.73}, {"c": -45, "m": 47.67, "lo": 47.59, "hi": 47.77}, {"c": -40, "m": 47.72, "lo": 47.63, "hi": 47.8}, {"c": -35, "m": 47.76, "lo": 47.67, "hi": 47.85}, {"c": -30, "m": 47.78, "lo": 47.71, "hi": 47.89}, {"c": -25, "m": 47.85, "lo": 47.75, "hi": 47.91}, {"c": -20, "m": 47.89, "lo": 47.8, "hi": 47.96}, {"c": -15, "m": 47.94, "lo": 47.85, "hi": 48.0}, {"c": -10, "m": 48.03, "lo": 47.95, "hi": 48.09}, {"c": -5, "m": 48.1, "lo": 48.02, "hi": 48.16}, {"c": 0, "m": 48.17, "lo": 48.09, "hi": 48.26}], "s9": [{"c": -300, "m": 9060.6, "lo": 9055.12, "hi": 9066.29}, {"c": -295, "m": 9057.76, "lo": 9054.7, "hi": 9061.55}, {"c": -290, "m": 9056.96, "lo": 9053.92, "hi": 9058.42}, {"c": -285, "m": 9059.51, "lo": 9053.2, "hi": 9064.43}, {"c": -280, "m": 9058.79, "lo": 9055.91, "hi": 9062.98}, {"c": -275, "m": 9057.33, "lo": 9054.28, "hi": 9063.58}, {"c": -270, "m": 9057.23, "lo": 9054.09, "hi": 9059.23}, {"c": -265, "m": 9054.92, "lo": 9052.98, "hi": 9061.3}, {"c": -260, "m": 9058.01, "lo": 9053.67, "hi": 9062.54}, {"c": -255, "m": 9057.56, "lo": 9052.2, "hi": 9064.48}, {"c": -250, "m": 9058.23, "lo": 9056.74, "hi": 9064.32}, {"c": -245, "m": 9057.19, "lo": 9053.73, "hi": 9065.18}, {"c": -240, "m": 9060.01, "lo": 9055.65, "hi": 9065.77}, {"c": -235, "m": 9055.87, "lo": 9054.15, "hi": 9064.05}, {"c": -230, "m": 9055.28, "lo": 9052.66, "hi": 9063.16}, {"c": -225, "m": 9055.37, "lo": 9049.56, "hi": 9062.27}, {"c": -220, "m": 9058.22, "lo": 9053.6, "hi": 9062.14}, {"c": -215, "m": 9055.87, "lo": 9051.7, "hi": 9061.62}, {"c": -210, "m": 9058.02, "lo": 9049.4, "hi": 9063.5}, {"c": -205, "m": 9057.26, "lo": 9051.35, "hi": 9062.8}, {"c": -200, "m": 9056.9, "lo": 9050.15, "hi": 9063.97}, {"c": -195, "m": 9057.89, "lo": 9050.58, "hi": 9064.01}, {"c": -190, "m": 9056.18, "lo": 9048.33, "hi": 9063.22}, {"c": -185, "m": 9057.67, "lo": 9050.65, "hi": 9063.65}, {"c": -180, "m": 9057.95, "lo": 9051.09, "hi": 9064.28}, {"c": -175, "m": 9056.99, "lo": 9051.17, "hi": 9062.79}, {"c": -170, "m": 9057.52, "lo": 9050.09, "hi": 9061.84}, {"c": -165, "m": 9056.76, "lo": 9049.83, "hi": 9061.41}, {"c": -160, "m": 9059.42, "lo": 9051.72, "hi": 9064.15}, {"c": -155, "m": 9058.17, "lo": 9052.57, "hi": 9064.03}, {"c": -150, "m": 9057.59, "lo": 9051.15, "hi": 9062.25}, {"c": -145, "m": 9057.98, "lo": 9052.64, "hi": 9062.6}, {"c": -140, "m": 9057.64, "lo": 9050.23, "hi": 9064.59}, {"c": -135, "m": 9058.24, "lo": 9052.91, "hi": 9063.57}, {"c": -130, "m": 9058.78, "lo": 9050.99, "hi": 9066.14}, {"c": -125, "m": 9058.76, "lo": 9052.65, "hi": 9064.77}, {"c": -120, "m": 9058.92, "lo": 9052.96, "hi": 9064.87}, {"c": -115, "m": 9058.56, "lo": 9053.27, "hi": 9064.27}, {"c": -110, "m": 9059.85, "lo": 9052.64, "hi": 9066.61}, {"c": -105, "m": 9060.35, "lo": 9054.51, "hi": 9067.15}, {"c": -100, "m": 9060.39, "lo": 9054.2, "hi": 9065.4}, {"c": -95, "m": 9062.33, "lo": 9054.7, "hi": 9066.95}, {"c": -90, "m": 9061.77, "lo": 9054.51, "hi": 9066.9}, {"c": -85, "m": 9061.62, "lo": 9056.36, "hi": 9068.35}, {"c": -80, "m": 9063.06, "lo": 9055.21, "hi": 9069.62}, {"c": -75, "m": 9063.39, "lo": 9055.49, "hi": 9070.66}, {"c": -70, "m": 9063.91, "lo": 9054.77, "hi": 9071.75}, {"c": -65, "m": 9063.98, "lo": 9056.94, "hi": 9076.4}, {"c": -60, "m": 9065.6, "lo": 9056.15, "hi": 9075.74}, {"c": -55, "m": 9067.63, "lo": 9055.93, "hi": 9079.88}, {"c": -50, "m": 9067.12, "lo": 9057.72, "hi": 9084.43}, {"c": -45, "m": 9067.59, "lo": 9056.4, "hi": 9084.41}, {"c": -40, "m": 9067.66, "lo": 9055.49, "hi": 9089.05}, {"c": -35, "m": 9070.13, "lo": 9056.29, "hi": 9092.52}, {"c": -30, "m": 9071.36, "lo": 9055.72, "hi": 9098.87}, {"c": -25, "m": 9073.83, "lo": 9054.65, "hi": 9106.39}, {"c": -20, "m": 9074.56, "lo": 9054.86, "hi": 9113.78}, {"c": -15, "m": 9074.32, "lo": 9055.08, "hi": 9120.97}, {"c": -10, "m": 9077.67, "lo": 9053.52, "hi": 9129.44}, {"c": -5, "m": 9078.74, "lo": 9051.85, "hi": 9140.74}, {"c": 0, "m": 9078.99, "lo": 9050.62, "hi": 9152.56}]}, "resid_bins": [{"lo": -60, "hi": -50, "n": 0}, {"lo": -50, "hi": -40, "n": 2}, {"lo": -40, "hi": -30, "n": 2}, {"lo": -30, "hi": -20, "n": 5}, {"lo": -20, "hi": -10, "n": 10}, {"lo": -10, "hi": 0, "n": 22}, {"lo": 0, "hi": 10, "n": 33}, {"lo": 10, "hi": 20, "n": 11}, {"lo": 20, "hi": 30, "n": 8}, {"lo": 30, "hi": 40, "n": 4}, {"lo": 40, "hi": 50, "n": 1}, {"lo": 50, "hi": 60, "n": 2}], "resid_stats": {"over": 58, "under": 41, "worst_over": {"engine": 79, "err": 52.7}}};
-const $=id=>document.getElementById(id);
-const pct=p=>Math.round(p*100)+'%';
-const CIRC=515;
-function countUp(el, to){
-  const from=shownRul, t0=performance.now(), dur=650;
-  function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
-    el.textContent=(from+(to-from)*e).toFixed(1).replace(/\.0$/,'');
-    if(k<1) requestAnimationFrame(step); else shownRul=to; }
-  requestAnimationFrame(step);
-}
-async function load(){
-  try{ META=await (await fetch(API + '/api/meta')).json(); liveMode=true; }
-  catch(e){ META=FALLBACK.meta; setLive(false); }
-  $('presets').innerHTML=META.presets.map((p,i)=>`<button data-i="${i}"><span>${p.label} · #${p.engine}</span><span class="true">true ${p.true_rul}</span></button>`).join('');
-  document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>applyPreset(+b.dataset.i,b));
-  $('sliders').innerHTML=META.sensors.map(s=>{
-    const st=META.stats[s];
-    return `<div class="sensor"><label for="sl-${s}">${s}</label><input type="range" id="sl-${s}" aria-label="Sensor ${s}" min="${st.min}" max="${st.max}" step="${((st.max-st.min)/200).toFixed(5)}" value="${st.mean}"><output id="out-${s}">${st.mean}</output></div>`;
-  }).join('');
-  META.sensors.forEach(s=>{ values[s]=META.stats[s].mean;
-    $('sl-'+s).oninput=e=>{values[s]=+e.target.value;$('out-'+s).textContent=(+e.target.value).toFixed(3);clearActive();}; });
-  $('importance').innerHTML=META.sensors.map(s=>[s,META.stats[s].importance]).sort((a,b)=>b[1]-a[1])
-    .map(([s,v])=>`<div class="imp"><span>${s}</span><span class="bar"><div style="width:${Math.min(100,v*160)}%"></div></span><span>${(v*100).toFixed(1)}%</span></div>`).join('');
-  drawDrift(); drawResid();
-  $('engineSel').innerHTML=CHARTS.pvt.slice().sort((a,b)=>a.engine-b.engine).map(d=>`<option value="${d.engine}">Engine ${d.engine} · true ${d.true}</option>`).join('');
-  $('engineSel').value=META.presets[0].engine;
-  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showCat(b.dataset.cat));
-  $('familySel').onchange=e=>{const v=e.target.value; ['reg','clf','mc'].forEach(k=>$('sub-'+k).classList.toggle('on',v==='all'||k===v));};
-  $('chartSel').onchange=e=>{const v=e.target.value; ['pvt','drift','resid'].forEach(k=>$('sub-'+k).classList.toggle('on',v==='all'||k===v));};
-  $('metricSel').onchange=e=>{regMetric=e.target.value; drawReg();};
-  $('sensorSel').onchange=e=>{driftSensor=e.target.value; drawDrift();};
-  $('engineSel').onchange=e=>drawPvt(+e.target.value);
-  applyPreset(0,document.querySelector('#presets button'));
-}
-function clearActive(){document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active'));}
-function applyPreset(i,btn){ currentPreset=i;
-  const p=META.presets[i];
-  META.sensors.forEach(s=>{values[s]=p.sensors[s];$('sl-'+s).value=p.sensors[s];$('out-'+s).textContent=p.sensors[s].toFixed(3);});
-  clearActive(); if(btn)btn.classList.add('active');
-  drawPvt(p.engine); const es=$('engineSel'); if(es) es.value=p.engine;
-  predict();
-}
-function setLive(on){
-  liveMode=on;
-  $('liveDot').className='dot'+(on?' on':'');
-  $('liveTxt').textContent=on?'Live · 31 models on the API':'Preset results · API deploying';
-}
-function render(d){
-  const h=d.headline;
-  countUp($('rulNum'), h.rul_cycles);
-  $('rulModel').textContent=h.rul_model;
-  const frac=Math.min(1,h.rul_cycles/125);
-  const arc=$('gaugeArc');
-  arc.style.strokeDashoffset=CIRC*(1-frac);
-  arc.style.stroke = h.verdict==='Critical' ? '#f87171' : h.verdict==='Warning' ? '#fbbf24' : '#34d399';
-  const v=$('verdict'); v.style.display='inline-block'; v.textContent=h.verdict; v.className='verdict v-'+h.verdict;
-  $('action').textContent=h.recommended_action;
-  $('failOut').textContent=pct(h.fail_within_30_probability);
-  $('healthOut').textContent=h.health_state;
-  $('spreadOut').textContent=h.regressor_spread.min+' – '+h.regressor_spread.max;
-  const lo=Math.min(100,h.regressor_spread.min/125*100), hi=Math.min(100,h.regressor_spread.max/125*100);
-  $('spreadBand').style.left=lo+'%'; $('spreadBand').style.width=Math.max(1,hi-lo)+'%';
-  $('spreadPt').style.left=frac*100+'%';
-  lastData=d; drawReg();
-  $('clfChart').innerHTML=d.classifiers.map((m,i)=>`<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="ctrack"><span class="cbar ${m.label.startsWith('FAIL')?'fail':'ok'}" style="width:${m.probability*100}%"></span><span class="thresh" style="left:50%"></span></span><span class="cval"><b>${pct(m.probability)}</b> · F1 ${m.f1}</span></div>`).join('');
-  $('mcChart').innerHTML=d.multiclass.map((m,i)=>{const p=m.probabilities||{Critical:m.state==='Critical'?1:0,Warning:m.state==='Warning'?1:0,Healthy:m.state==='Healthy'?1:0};
-    return `<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="stackbar"><span class="seg-c" style="width:${(p.Critical||0)*100}%"></span><span class="seg-w" style="width:${(p.Warning||0)*100}%"></span><span class="seg-h" style="width:${(p.Healthy||0)*100}%"></span></span><span class="cval"><b>${m.state}</b> · F1 ${m.f1_macro}</span></div>`;}).join('');
-}
+  <div class="toast-container" id="toastContainer"></div>
 
-function drawPvt(highlightEngine){
-  const W=760,H=280,P={l:44,r:14,t:14,b:34};
-  const x=i=>P.l+(W-P.l-P.r)*i/99, y=v=>H-P.b-(H-P.t-P.b)*Math.min(160,v)/160;
-  let band='M'+CHARTS.pvt.map((d,i)=>x(i)+','+y(d.true+20)).join(' L');
-  band+=' L'+CHARTS.pvt.slice().reverse().map((d,j)=>x(99-j)+','+y(Math.max(0,d.true-20))).join(' L')+' Z';
-  const truth=CHARTS.pvt.map((d,i)=>x(i)+','+y(d.true)).join(' ');
-  const dots=CHARTS.pvt.map((d,i)=>{
-    const hl=d.engine===highlightEngine;
-    return `<circle cx="${x(i)}" cy="${y(d.pred)}" r="${hl?6:3}" fill="${hl?'#fff':'#ff7a1a'}" stroke="${hl?'#ff7a1a':'none'}" stroke-width="2.5" opacity="${hl?1:.85}"><title>Engine ${d.engine}: true ${d.true}, predicted ${d.pred}</title></circle>`;
-  }).join('');
-  const grid=[0,40,80,120,160].map(v=>`<line x1="${P.l}" y1="${y(v)}" x2="${W-P.r}" y2="${y(v)}" stroke="#1f2b3a"/><text x="${P.l-6}" y="${y(v)+3}" fill="#5f738a" font-size="9.5" text-anchor="end" font-family="JetBrains Mono">${v}</text>`).join('');
-  $('pvtChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${grid}<path d="${band}" fill="rgba(255,122,26,.13)"/><polyline points="${truth}" fill="none" stroke="#e8eef5" stroke-width="1.6"/>${dots}<text x="${P.l}" y="${H-8}" fill="#5f738a" font-size="9.5" font-family="JetBrains Mono">engines sorted by true RUL →</text><text x="${W-P.r}" y="${H-8}" fill="#5f738a" font-size="9.5" text-anchor="end" font-family="JetBrains Mono">cycles</text></svg>`;
-  const hl=CHARTS.pvt.find(d=>d.engine===highlightEngine);
-  if(hl) $('pvtNote').innerHTML=`White line = true RUL · orange dots = Bagging predictions · ringed dot = <b>engine ${hl.engine}</b> (true ${hl.true}, predicted ${hl.pred}). <b>75 of 100</b> land inside the ±20 band.`;
-}
-let driftSensor='all';
-function drawDrift(){
-  const W=760,H=240,P={l:52,r:14,t:14,b:30};
-  const allSeries=[['s11','#ff7a1a','s11 · static pressure'],['s4','#3d639b','s4 · LPT temp'],['s9','#34d399','s9 · core speed']];
-  const series=driftSensor==='all'?allSeries:allSeries.filter(s=>s[0]===driftSensor);
-  const x=c=>P.l+(W-P.l-P.r)*(c+300)/300;
-  let out='';
-  series.forEach(([s,col,label],si)=>{
-    const pts=CHARTS.drift[s];
-    const vals=pts.flatMap(p=>[p.lo,p.hi]); const mn=Math.min(...vals), mx=Math.max(...vals), pad=(mx-mn)*.08;
-    const y=v=>H-P.b-(H-P.t-P.b)*(v-(mn-pad))/((mx+pad)-(mn-pad));
-    const band='M'+pts.map(p=>x(p.c)+','+y(p.hi)).join(' L')+' L'+pts.slice().reverse().map(p=>x(p.c)+','+y(p.lo)).join(' L')+' Z';
-    const line=pts.map(p=>x(p.c)+','+y(p.m)).join(' ');
-    out+=`<path d="${band}" fill="${col}" opacity=".12"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2"/><text x="${P.l+6+si*190}" y="${P.t+8}" fill="${col}" font-size="10.5" font-family="JetBrains Mono">${label}</text>`;
-  });
-  out+=`<line x1="${x(0)}" y1="${P.t}" x2="${x(0)}" y2="${H-P.b}" stroke="#f87171" stroke-dasharray="4 3"/><text x="${x(0)-4}" y="${H-P.b+16}" fill="#f87171" font-size="9.5" text-anchor="end" font-family="JetBrains Mono">failure</text>`;
-  out+=`<text x="${P.l}" y="${H-4}" fill="#5f738a" font-size="9.5" font-family="JetBrains Mono">−300 cycles before failure</text>`;
-  $('driftChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
-}
-function drawResid(){
-  const W=760,H=220,P={l:40,r:14,t:16,b:32};
-  const bins=CHARTS.resid_bins, mx=Math.max(...bins.map(b=>b.n));
-  const bw=(W-P.l-P.r)/bins.length;
-  const y=n=>H-P.b-(H-P.t-P.b)*n/mx;
-  let out='';
-  bins.forEach((b,i)=>{
-    const danger=b.lo>=20;
-    out+=`<rect x="${P.l+i*bw+2}" y="${y(b.n)}" width="${bw-4}" height="${H-P.b-y(b.n)}" rx="3" fill="${danger?'#f87171':b.hi<=0?'#3d639b':'#ff7a1a'}" opacity=".9"><title>${b.lo} to ${b.hi} cycles: ${b.n} engines</title></rect>`;
-    if(b.n) out+=`<text x="${P.l+i*bw+bw/2}" y="${y(b.n)-4}" fill="#8fa3b8" font-size="9.5" text-anchor="middle" font-family="JetBrains Mono">${b.n}</text>`;
-    out+=`<text x="${P.l+i*bw+bw/2}" y="${H-P.b+14}" fill="#5f738a" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">${b.lo}</text>`;
-  });
-  const zx=P.l+(0-bins[0].lo)/10*bw;
-  out+=`<line x1="${zx}" y1="${P.t-4}" x2="${zx}" y2="${H-P.b}" stroke="#e8eef5" stroke-width="1.4"/><text x="${zx+5}" y="${P.t+4}" fill="#e8eef5" font-size="9.5" font-family="JetBrains Mono">exact</text>`;
-  out+=`<text x="${W-P.r}" y="${P.t+4}" fill="#f87171" font-size="9.5" text-anchor="end" font-family="JetBrains Mono">over-predict = dangerous →</text>`;
-  $('residChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
-  const st=CHARTS.resid_stats;
-  $('residNote').innerHTML=`Bagging over-predicts <b>${st.over} engines</b> and under-predicts <b>${st.under}</b>. Worst miss: engine ${st.worst_over.engine}, +${st.worst_over.err} cycles — it looked healthy while dying. Over-prediction is the dangerous direction: it delays maintenance.`;
-}
-
-
-function drawReg(){
-  if(!lastData) return;
-  const d=lastData, met=regMetric;
-  const conf={prediction:{max:125,fmt:m=>`<b>${m.prediction}</b> · RMSE ${m.rmse}`,lines:true},
-    rmse:{max:45,fmt:m=>`<b>${m.rmse}</b> · pred ${m.prediction}`},
-    mae:{max:25,fmt:m=>`<b>${m.mae}</b> · pred ${m.prediction}`},
-    r2:{max:1,fmt:m=>`<b>${m.r2}</b> · pred ${m.prediction}`},
-    within20_pct:{max:100,fmt:m=>`<b>${m.within20_pct}%</b> · pred ${m.prediction}`}}[met];
-  const rows=d.regressors.slice();
-  if(met==='rmse'||met==='mae') rows.sort((a,b)=>a[met]-b[met]);
-  else if(met==='r2'||met==='within20_pct') rows.sort((a,b)=>b[met]-a[met]);
-  $('regChart').innerHTML=rows.map((m,i)=>`<div class="crow ${i===0?'best':''}"><span class="cname">${m.name}${i===0?' <span class="tag t-best">BEST</span>':''}</span><span class="ctrack"><span class="cbar ${i===0?'best':''}" style="width:${Math.min(100,m[met]/conf.max*100)}%"></span>${conf.lines?'<span class="thresh" style="left:24%"></span><span class="thresh warn" style="left:40%"></span>':''}</span><span class="cval">${conf.fmt(m)}</span></div>`).join('');
-}
-function showCat(cat){
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
-  document.querySelectorAll('.cat').forEach(c=>c.classList.toggle('on',c.id==='cat-'+cat));
-}
-function showSub(prefix,val){
-  ['reg','clf','mc','pvt','drift','resid'].forEach(k=>{
-    const el=$('sub-'+k); if(!el) return;
-    if(k.startsWith(prefix)||prefix==='all') el.classList.toggle('on', val==='all'||k===val);
-  });
-}
-
-async function predict(){
-  $('err').style.display='none';
-  const btn=$('predictBtn'); btn.disabled=true; btn.textContent='Checking 31 models…';
-  try{
-    const r=await fetch(API + '/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sensors:values})});
-    if(!r.ok)throw new Error('API '+r.status);
-    render(await r.json()); setLive(true);
-  }catch(e){
-    setLive(false);
-    render(FALLBACK.results[currentPreset]);
-    $('err').textContent='Verified preset results shown — live model API still deploying; sliders go live when it is up.';
-    $('err').style.display='block';
-  }
-  btn.disabled=false; btn.textContent='Check all 31 models';
-}
-$('predictBtn').onclick=predict;
-load();
-</script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
